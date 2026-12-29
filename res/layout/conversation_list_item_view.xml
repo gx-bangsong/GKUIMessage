@@ -171,13 +171,13 @@
                         android:layout_weight="1" />
                     <com.google.android.material.chip.Chip
                         android:id="@+id/conversation_category_chip"
-                        style="?attr/chipFilterStyle"
+                        style="@style/ConversationCategoryChip"
                         android:layout_width="wrap_content"
                         android:layout_height="28dp"
                         android:checkable="false"
                         android:clickable="false"
                         android:focusable="false"
-                        android:textAppearance="?attr/textAppearanceLabelSmall"
+                        
                         android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>

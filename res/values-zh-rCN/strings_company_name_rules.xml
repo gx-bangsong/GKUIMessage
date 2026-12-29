@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="company_name_rules_title">公司名称规则</string>
+    <string name="company_name_rule_add">新增规则</string>
+    <string name="company_name_rule_new">新增规则</string>
+    <string name="company_name_rule_edit">编辑规则</string>
+    <string name="company_name_rule_save">保存</string>
+    <string name="company_name_rule_delete">删除</string>
+    <string name="company_name_rule_pattern">正则表达式（第 1 组为公司名）</string>
+    <string name="company_name_rule_priority">优先级（数字越小越先执行）</string>
+    <string name="company_name_rule_enabled">启用</string>
+    <string name="company_name_rule_off">（已停用）</string>
+    <string name="company_name_rule_invalid">正则表达式或优先级无效</string>
+    <string name="company_name_rules_menu">公司名称规则</string>
+</resources>

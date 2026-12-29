@@ -40,7 +40,7 @@
         android:summary="@string/otp_settings_summary"
         android:persistent="false">
         <intent
-            android:targetPackage="com.android.messaging"
+            android:targetPackage="com.gkui.messaging"
             android:targetClass="com.android.messaging.ui.otp.OtpSettingsActivity" />
     </Preference>
 
@@ -50,7 +50,7 @@
         android:summary="@string/sms_card_settings_summary"
         android:persistent="false">
         <intent
-            android:targetPackage="com.android.messaging"
+            android:targetPackage="com.gkui.messaging"
             android:targetClass="com.android.messaging.ui.cardsettings.SmsCardSettingsActivity" />
     </Preference>
 
@@ -60,7 +60,7 @@
         android:summary="@string/category_settings_summary"
         android:persistent="false">
         <intent
-            android:targetPackage="com.android.messaging"
+            android:targetPackage="com.gkui.messaging"
             android:targetClass="com.android.messaging.ui.category.CategorySettingsActivity" />
     </Preference>
 

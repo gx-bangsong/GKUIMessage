@@ -163,4 +163,6 @@
 
 
     <dimen name="sms_card_message_gap">8dp</dimen>
+    <dimen name="sms_card_touch_target">48dp</dimen>
+    <dimen name="sms_card_status_max_width">140dp</dimen>
 </resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Colours required by com.android.ex.photo (libphotoviewer).
+    These live in frameworks/opt/photoviewer/res/values/colors.xml upstream; the jar we
+    build from source carries the classes only, so the resources are merged here.
+-->
+<resources>
+    <color name="solid_black">#ff000000</color>
+    <color name="photo_status_bar_black">#d9000000</color>
+    <color name="photo_crop_dim_color">#cc000000</color>
+    <color name="photo_crop_highlight_color">#fff</color>
+</resources>

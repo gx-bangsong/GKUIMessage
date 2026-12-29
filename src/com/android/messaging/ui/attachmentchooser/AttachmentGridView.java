@@ -26,7 +26,9 @@ import android.widget.GridView;
 
 import com.android.messaging.datamodel.data.MessagePartData;
 import com.android.messaging.ui.attachmentchooser.AttachmentChooserFragment.AttachmentGridAdapter;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.Assert;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.UiUtils;
 
 import java.util.Collections;
@@ -142,8 +144,8 @@ public class AttachmentGridView extends GridView implements
             final int partCount = in.readInt();
             unselectedParts = new MessagePartData[partCount];
             for (int i = 0; i < partCount; i++) {
-                unselectedParts[i] = in.readParcelable(MessagePartData.class.getClassLoader(),
-                        MessagePartData.class);
+                unselectedParts[i] = BundleCompatUtil.readParcelable(in,
+                        MessagePartData.class.getClassLoader(), MessagePartData.class);
             }
         }
 

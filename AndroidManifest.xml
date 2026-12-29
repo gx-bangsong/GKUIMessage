@@ -15,7 +15,7 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
     package="com.android.messaging"
     android:installLocation="internalOnly">
 
@@ -78,6 +78,10 @@
         </intent>
     </queries>
 
+    <queries>
+        <provider android:authorities="com.gkui.dialer.yellowpage" />
+    </queries>
+
     <application
         android:name="com.android.messaging.BugleApplication"
         android:allowBackup="false"
@@ -137,6 +141,26 @@
             android:name=".ui.conversationlist.ArchivedConversationListActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/archived_activity_title"
+            android:parentActivityName="com.android.messaging.ui.conversationlist.ConversationListActivity"
+            android:screenOrientation="user"
+            android:theme="@style/BugleTheme.ArchivedConversationListActivity" />
+
+        <activity
+            android:name=".ui.conversationlist.TrashActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:label="@string/trash_activity_title"
+            android:parentActivityName="com.android.messaging.ui.conversationlist.ConversationListActivity"
+            android:screenOrientation="user"
+            android:theme="@style/BugleTheme.ArchivedConversationListActivity" />
+        <activity
+            android:name=".ui.conversationlist.CompanyMessagesActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:parentActivityName="com.android.messaging.ui.conversationlist.ConversationListActivity"
+            android:screenOrientation="user"
+            android:theme="@style/BugleTheme.ArchivedConversationListActivity" />
+        <activity
+            android:name=".ui.conversationlist.CompanyNameRulesActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:parentActivityName="com.android.messaging.ui.conversationlist.ConversationListActivity"
             android:screenOrientation="user"
             android:theme="@style/BugleTheme.ArchivedConversationListActivity" />
@@ -340,20 +364,20 @@
 
         <provider
             android:name=".datamodel.MessagingContentProvider"
-            android:authorities="com.android.messaging.datamodel.MessagingContentProvider"
+            android:authorities="com.gkui.messaging.datamodel.MessagingContentProvider"
             android:exported="false"
             android:label="@string/app_name">
         </provider>
 
         <provider
             android:name=".datamodel.MmsFileProvider"
-            android:authorities="com.android.messaging.datamodel.MmsFileProvider"
+            android:authorities="com.gkui.messaging.datamodel.MmsFileProvider"
             android:exported="false"
             android:grantUriPermissions="true" />
 
         <provider
             android:name=".datamodel.MediaScratchFileProvider"
-            android:authorities="com.android.messaging.datamodel.MediaScratchFileProvider"
+            android:authorities="com.gkui.messaging.datamodel.MediaScratchFileProvider"
             android:exported="false"
             android:grantUriPermissions="true" />
 
@@ -540,9 +564,17 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
-        </activity>
+        </activity>        <!-- authority 改为独立命名空间，避免与 AOSP 短信应用 com.android.messaging 的 androidx-startup 冲突 -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="com.gkui.messaging.androidx-startup"
+            android:exported="false"
+            tools:replace="android:authorities" />
 
         <service android:name="android.support.v7.mms.MmsService" />
-    </application>
+        <receiver
+            android:name=".receiver.ConversationActionReceiver"
+            android:exported="false" />
+</application>
 
 </manifest>

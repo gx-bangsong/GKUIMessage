@@ -522,7 +522,7 @@ public abstract class MessageNotificationState extends NotificationState {
                 // No matter how many messages there are, since this is a 1:1, just
                 // get the author full name from the first one.
                 messageInfo = (MessageLineInfo) convInfo.mLineInfos.get(0);
-                mTitle = messageInfo.mAuthorFullName;
+                mTitle = com.android.messaging.companyname.ServiceNumberTitle.resolve(Factory.get().getApplicationContext(), messageInfo.mAuthorFullName, mContent, messageInfo.mAuthorFullName);
             }
         }
 

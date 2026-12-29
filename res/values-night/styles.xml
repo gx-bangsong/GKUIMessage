@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        Dark counterparts for the themes in values/styles.xml.
+
+        BugleBaseTheme hard-codes Theme.MaterialComponents.Light.DarkActionBar, and there was
+        no values-night/styles.xml at all, so dark mode never reached this app. Only the two
+        parent themes are swapped; every other attribute is inherited from the day theme.
+    -->
+    <style name="BugleBaseTheme" parent="Theme.MaterialComponents">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:colorBackground">@color/window_background</item>
+        <item name="android:textColorPrimary">@color/message_text</item>
+        <item name="android:textColorSecondary">@color/conversation_list_details</item>
+        <item name="colorPrimary">@color/primary_color</item>
+        <item name="colorAccent">@color/lineage_accent</item>
+            <item name="android:colorControlNormal">@color/message_text</item>
+</style>
+    <style name="BugleActionBar" parent="@style/Widget.AppCompat.ActionBar.Solid">
+        <item name="android:background">@color/action_bar_background_color</item>
+        <item name="background">@color/action_bar_background_color</item>
+        <item name="android:titleTextStyle">@style/BugleActionBarTitleTextStyle</item>
+        <item name="titleTextStyle">@style/BugleActionBarTitleTextStyle</item>
+    </style>
+
+</resources>

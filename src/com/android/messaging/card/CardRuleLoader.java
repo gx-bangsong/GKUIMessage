@@ -71,6 +71,7 @@ final class CardRuleLoader {
         final JSONObject triggers = root.getJSONObject("triggers");
         final List<String> keywords = toStrings(triggers.optJSONArray("keywords"));
         final List<String> senderPrefixes = toStrings(triggers.optJSONArray("senderPrefixes"));
+        final List<String> excludes = toStrings(triggers.optJSONArray("excludes"));
         if (keywords.isEmpty() && senderPrefixes.isEmpty()) throw new JSONException("Missing trigger");
         final JSONArray fieldsJson = root.getJSONArray("fields");
         final ArrayList<CardRule.Field> fields = new ArrayList<>();
@@ -91,7 +92,7 @@ final class CardRuleLoader {
             }
             fields.add(new CardRule.Field(name, required, weight, patterns));
         }
-        return new CardRule(type, keywords, senderPrefixes, fields);
+        return new CardRule(type, keywords, senderPrefixes, fields, excludes);
     }
 
     @NonNull

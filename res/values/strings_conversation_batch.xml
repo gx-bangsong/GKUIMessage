@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="batch_select_menu">Select multiple</string>
+    <string name="batch_trash_menu">Move to recycle bin</string>
+    <string name="batch_selected_count">%d selected</string>
+</resources>

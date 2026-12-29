@@ -26,6 +26,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentOnAttachListener;
 
 import com.android.messaging.R;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.Assert;
 
 /**
@@ -47,7 +48,8 @@ public class VCardDetailActivity extends BugleActionBarActivity
                                  @NonNull final Fragment fragment) {
         if (fragment instanceof VCardDetailFragment) {
             final Uri vCardUri =
-                    getIntent().getParcelableExtra(UIIntents.UI_INTENT_EXTRA_VCARD_URI, Uri.class);
+                    BundleCompatUtil.getParcelableExtra(getIntent(), UIIntents.UI_INTENT_EXTRA_VCARD_URI,
+                Uri.class);
             Assert.notNull(vCardUri);
             final VCardDetailFragment vCardDetailFragment = (VCardDetailFragment) fragment;
             vCardDetailFragment.setVCardUri(vCardUri);

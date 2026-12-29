@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trash_menu_title">Recycle bin</string>
+    <string name="trash_activity_title">Recycle bin</string>
+    <string name="trash_empty">Recycle bin is empty</string>
+    <string name="trash_days_left">%d days left</string>
+    <string name="trash_item_conversation">Conversation</string>
+    <string name="trash_unnamed">(No name)</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_delete_forever">Delete permanently</string>
+    <string name="trash_delete_forever_confirm">This item will be permanently deleted. This cannot be undone.</string>
+    <string name="trash_empty_all">Empty recycle bin</string>
+    <string name="trash_empty_all_confirm">Permanently delete everything in the recycle bin? This cannot be undone.</string>
+    <string name="trash_restored_toast">Restored</string>
+    <string name="notification_action_mark_read">Mark read</string>
+    <string name="notification_action_delete">Delete</string>
+</resources>

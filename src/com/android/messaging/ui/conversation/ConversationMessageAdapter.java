@@ -42,6 +42,7 @@ public class ConversationMessageAdapter extends
     private final View.OnLongClickListener mViewLongClickListener;
     private boolean mOneOnOne;
     private String mSelectedMessageId;
+    private java.util.Set<String> mBatchMessageIds = java.util.Collections.emptySet();
 
     public ConversationMessageAdapter(final Context context, final Cursor cursor,
         final ConversationMessageViewHost host,
@@ -62,7 +63,7 @@ public class ConversationMessageAdapter extends
         Assert.isTrue(holder.mView instanceof ConversationMessageView);
         final ConversationMessageView conversationMessageView =
                 (ConversationMessageView) holder.mView;
-        conversationMessageView.bind(cursor, mOneOnOne, mSelectedMessageId);
+        conversationMessageView.bind(cursor, mOneOnOne, mSelectedMessageId, mBatchMessageIds);
     }
 
     @Override
@@ -75,6 +76,11 @@ public class ConversationMessageAdapter extends
         conversationMessageView.setImageViewDelayLoader(mImageViewDelayLoader);
         return new ConversationMessageViewHolder(conversationMessageView,
                             mViewClickListener, mViewLongClickListener);
+    }
+
+    public void setBatchMessageIds(final java.util.Set<String> messageIds) {
+        mBatchMessageIds = new java.util.HashSet<>(messageIds);
+        notifyDataSetChanged();
     }
 
     public void setSelectedMessage(final String messageId) {

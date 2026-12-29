@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="otp_auto_trash_delay_title">验证码短信自动处理时机</string>
+    <string name="otp_auto_trash_action_title">处理方式</string>
+    <integer-array name="otp_auto_trash_delay_values">
+        <item>0</item>
+        <item>5</item>
+        <item>60</item>
+        <item>1440</item>
+        <item>4320</item>
+    </integer-array>
+    <string-array name="otp_auto_trash_delay_labels">
+        <item>关闭</item>
+        <item>5 分钟后</item>
+        <item>1 小时后</item>
+        <item>1 天后</item>
+        <item>3 天后</item>
+    </string-array>
+    <string-array name="otp_auto_trash_action_values">
+        <item>trash</item>
+        <item>delete</item>
+    </string-array>
+    <string-array name="otp_auto_trash_action_labels">
+        <item>移入回收站（30 天后永久删除）</item>
+        <item>直接永久删除</item>
+    </string-array>
+</resources>

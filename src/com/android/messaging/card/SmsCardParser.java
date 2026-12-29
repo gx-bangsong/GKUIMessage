@@ -64,7 +64,7 @@ public final class SmsCardParser {
             fields.add(new ServiceCardField(field.name, field.required, field.weight, field.patterns));
         }
         final ServiceCardRule coreRule = new ServiceCardRule(rule.type.name(), rule.keywords,
-                rule.senderPrefixes, fields);
+                rule.senderPrefixes, fields, rule.excludes);
         final List<ParsedServiceCard> parsed = ServiceSmsParser.parse(
                 java.util.Collections.singletonList(coreRule), body, sender, minimumConfidence);
         if (parsed.isEmpty()) return null;

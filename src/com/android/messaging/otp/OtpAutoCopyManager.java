@@ -62,6 +62,7 @@ public final class OtpAutoCopyManager {
             return;
         }
         IO_EXECUTOR.execute(() -> {
+            OtpAutoTrashManager.sweepAsync(applicationContext);
             try {
                 final List<OtpRule> rules = OtpRuleRepository.getEnabledRules();
                 final OtpMatch match = OtpDetector.detectWithinTimeout(body, rules);
@@ -69,6 +70,7 @@ public final class OtpAutoCopyManager {
                     // Module 3 only consumes this evidence to render an OTP card. It never runs
                     // OTP matching itself and it never performs a duplicate clipboard copy.
                     OtpDetectionCache.record(body, match.value);
+                    OtpAutoTrashManager.enqueue(applicationContext, body);
                     MAIN_HANDLER.post(() -> copyAndNotify(applicationContext, match.value));
                 }
             } catch (final RuntimeException exception) {

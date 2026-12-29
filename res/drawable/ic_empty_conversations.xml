@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GKUI: empty-state glyph for the conversation list. Tinted with
+     colorControlActivated so it stays visible on the tinted plate in both
+     light and dark themes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48"
+    android:tint="?attr/colorControlActivated">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M24,8C13.5,8 5,15.2 5,24c0,5 2.6,9.5 6.7,12.4L10,42l7.1,-3.4c2.1,0.6 4.5,0.9 6.9,0.9c10.5,0 19,-7.2 19,-16S34.5,8 24,8zM15.5,21.5h17v3h-17zM15.5,27.5h12v3h-12z" />
+</vector>

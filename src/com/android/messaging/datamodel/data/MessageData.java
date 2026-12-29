@@ -31,9 +31,13 @@ import com.android.messaging.datamodel.DatabaseHelper;
 import com.android.messaging.datamodel.DatabaseHelper.MessageColumns;
 import com.android.messaging.datamodel.DatabaseWrapper;
 import com.android.messaging.sms.MmsUtils;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.Assert;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.BugleGservicesKeys;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.Dates;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.OsUtil;
 
 import java.util.ArrayList;
@@ -837,8 +841,8 @@ public class MessageData implements Parcelable {
         mParts = new ArrayList<>();
         final int partCount = in.readInt();
         for (int i = 0; i < partCount; i++) {
-            mParts.add(in.readParcelable(MessagePartData.class.getClassLoader(),
-                    MessagePartData.class));
+            mParts.add(BundleCompatUtil.readParcelable(in,
+                    MessagePartData.class.getClassLoader(), MessagePartData.class));
         }
     }
 

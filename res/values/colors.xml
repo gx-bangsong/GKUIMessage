@@ -16,16 +16,16 @@
     limitations under the License.
 -->
 <resources>
-    <color name="primary_color">@android:color/system_accent1_600</color>
+    <color name="primary_color">#6750A4</color>
     <color name="permission_check_activity_background">@color/primary_color</color>
 
     <!--  Action bar -->
-    <color name="action_bar_title_text_color">@android:color/system_neutral1_0</color>
-    <color name="action_bar_background_color">@android:color/system_accent1_600</color>
-    <color name="action_bar_background_color_dark">@android:color/system_accent1_700</color>
-    <color name="contextual_action_bar_background_color">@android:color/system_accent1_600</color>
-    <color name="archived_conversation_action_bar_background_color">@android:color/system_accent1_700</color>
-    <color name="archived_conversation_action_bar_background_color_dark">@android:color/system_accent1_600</color>
+    <color name="action_bar_title_text_color">#FFFFFF</color>
+    <color name="action_bar_background_color">#6750A4</color>
+    <color name="action_bar_background_color_dark">#4F378B</color>
+    <color name="contextual_action_bar_background_color">#6750A4</color>
+    <color name="archived_conversation_action_bar_background_color">#4F378B</color>
+    <color name="archived_conversation_action_bar_background_color_dark">#6750A4</color>
 
     <!-- Conversation list -->
     <color name="conversation_list_item_read">#636363</color>
@@ -65,7 +65,7 @@
     <color name="message_bubble_color_outgoing">#ffffffff</color>
     <color name="message_error_bubble_color_incoming">#e2e2e2</color>
     <color name="message_audio_button_color_incoming">#ffffffff</color>
-    <color name="message_bubble_color_selected">@android:color/system_accent3_300</color>
+    <color name="message_bubble_color_selected">#EFB8C8</color>
     <color name="message_image_selected_tint">#7f040000</color>
 
     <!-- Base color used for color filtering. -->
@@ -92,18 +92,18 @@
     <color name="attachment_preview_more_items_text_background">#44000000</color>
 
     <array name="letter_tile_colors">
-        <item>@android:color/system_accent1_300</item>
-        <item>@android:color/system_accent2_300</item>
-        <item>@android:color/system_accent3_300</item>
-        <item>@android:color/system_accent1_400</item>
-        <item>@android:color/system_accent2_400</item>
-        <item>@android:color/system_accent3_400</item>
-        <item>@android:color/system_accent1_500</item>
-        <item>@android:color/system_accent2_500</item>
-        <item>@android:color/system_accent3_500</item>
-        <item>@android:color/system_accent1_600</item>
-        <item>@android:color/system_accent2_600</item>
-        <item>@android:color/system_accent3_600</item>
+        <item>#C9A7FF</item>
+        <item>#C8C6B0</item>
+        <item>#EFB8C8</item>
+        <item>#B69DF8</item>
+        <item>#B0AE97</item>
+        <item>#D8A0B1</item>
+        <item>#9A82DB</item>
+        <item>#8F8D77</item>
+        <item>#B58392</item>
+        <item>#6750A4</item>
+        <item>#6F6D5A</item>
+        <item>#7D5260</item>
     </array>
 
     <color name="letter_tile_font_color">#ffffff</color>
@@ -143,7 +143,7 @@
     <color name="sim_selector_background_end">#cceeeeee</color>
     <color name="sim_selector_background_start">#ffeeeeee</color>
 
-    <color name="text_highlight_color">@android:color/system_accent1_100</color>
+    <color name="text_highlight_color">#EADDFF</color>
     <color name="search_view_text_cursor">#b0dddddd</color>
 
     <color name="settings_list_text_primary">#4d4d4d</color>
@@ -162,4 +162,9 @@
     <color name="fastscroll_track_color">#1e000000</color>
     <color name="fastscroll_thumb_color">#42000000</color>
     <color name="fastscroll_preview_text_color">#ffffff</color>
+    <!-- Material 3 chip container roles (conversation list category filter chips). -->
+    <color name="chip_container_selected">#E8DEF8</color>
+    <color name="chip_on_container_selected">#1D1B20</color>
+    <color name="category_chip_row_background">#E8DEF8</color>
+    <color name="category_chip_row_text">#1D1B20</color>
 </resources>

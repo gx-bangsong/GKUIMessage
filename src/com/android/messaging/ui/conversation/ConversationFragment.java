@@ -17,6 +17,8 @@
 
 package com.android.messaging.ui.conversation;
 
+import com.android.messaging.datamodel.action.UpdateMessageTrashStatusAction;
+
 import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
@@ -267,6 +269,41 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
             }
     };
 
+    private final java.util.Set<String> mBatchMessageIds = new java.util.LinkedHashSet<>();
+    private boolean mBatchMode;
+    private ActionMode mBatchActionMode;
+
+    private final ActionMode.Callback mBatchActionModeCallback = new ActionMode.Callback() {
+        @Override
+        public boolean onCreateActionMode(final ActionMode actionMode, final Menu menu) {
+            mBatchActionMode = actionMode;
+            getActivity().getMenuInflater().inflate(R.menu.conversation_batch_menu, menu);
+            updateBatchTitle();
+            return true;
+        }
+
+        @Override
+        public boolean onPrepareActionMode(final ActionMode actionMode, final Menu menu) {
+            return true;
+        }
+
+        @Override
+        public boolean onActionItemClicked(final ActionMode actionMode, final MenuItem menuItem) {
+            if (menuItem.getItemId() == R.id.action_batch_trash) {
+                confirmBatchTrash();
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public void onDestroyActionMode(final ActionMode actionMode) {
+            mBatchMode = false;
+            mBatchActionMode = null;
+            mBatchMessageIds.clear();
+            mAdapter.setBatchMessageIds(mBatchMessageIds);
+        }
+    };
     private final ActionMode.Callback mMessageActionModeCallback = new ActionMode.Callback() {
         @Override
         public boolean onCreateActionMode(final ActionMode actionMode, final Menu menu) {
@@ -318,6 +355,9 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
                 if (mSelectedMessage != null) {
                     deleteMessage(messageId);
                 }
+                return true;
+            } else if (itemId == R.id.action_batch_select) {
+                enterBatchMode(messageId);
                 return true;
             } else if (itemId == R.id.action_download) {
                 if (mSelectedMessage != null) {
@@ -591,8 +631,7 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
         mRecyclerView.setAdapter(mAdapter);
 
         if (savedInstanceState != null) {
-            mListState = savedInstanceState.getParcelable(SAVED_INSTANCE_STATE_LIST_VIEW_STATE_KEY,
-                    Parcelable.class);
+            mListState = (Parcelable) savedInstanceState.getParcelable(SAVED_INSTANCE_STATE_LIST_VIEW_STATE_KEY);
         }
 
         mConversationComposeDivider = view.findViewById(R.id.conversation_compose_divider);
@@ -663,6 +702,58 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
                 activity, photoUri, imageBounds, imagesUri);
     }
 
+    /** Starts batch selection, keeping the message that was already selected. */
+    private void enterBatchMode(final String messageId) {
+        mHost.dismissActionMode();
+        mBatchMode = true;
+        mBatchMessageIds.clear();
+        if (messageId != null) {
+            mBatchMessageIds.add(messageId);
+        }
+        mAdapter.setBatchMessageIds(mBatchMessageIds);
+        mHost.startActionMode(mBatchActionModeCallback);
+    }
+
+    private void toggleBatchMessage(final String messageId) {
+        if (!mBatchMessageIds.remove(messageId)) {
+            mBatchMessageIds.add(messageId);
+        }
+        mAdapter.setBatchMessageIds(mBatchMessageIds);
+        if (mBatchMessageIds.isEmpty()) {
+            mHost.dismissActionMode();
+        } else {
+            updateBatchTitle();
+        }
+    }
+
+    private void updateBatchTitle() {
+        if (mBatchActionMode != null) {
+            mBatchActionMode.setTitle(
+                    getString(R.string.batch_selected_count, mBatchMessageIds.size()));
+        }
+    }
+
+    private void confirmBatchTrash() {
+        if (mBatchMessageIds.isEmpty()) {
+            return;
+        }
+        if (!isReadyForDeleteAction()) {
+            warnOfMissingActionConditions(false /*sending*/, null /*commandToRunAfterActionConditionResolved*/);
+            return;
+        }
+        final List<String> ids = new ArrayList<>(mBatchMessageIds);
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.delete_message_confirmation_dialog_title)
+                .setMessage(R.string.delete_message_confirmation_dialog_text)
+                .setPositiveButton(R.string.delete_message_confirmation_button, (dialog, which) -> {
+                    for (final String id : ids) {
+                        UpdateMessageTrashStatusAction.trashMessage(id);
+                    }
+                    mHost.dismissActionMode();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
     private void selectMessage(final ConversationMessageView messageView) {
         selectMessage(messageView, null /* attachment */);
     }
@@ -1116,7 +1207,7 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
                     .setMessage(R.string.delete_message_confirmation_dialog_text)
                     .setPositiveButton(R.string.delete_message_confirmation_button,
                             (dialog, which) ->
-                                    mBinding.getData().deleteMessage(mBinding, messageId))
+                                    UpdateMessageTrashStatusAction.trashMessage(messageId))
                     .setNegativeButton(android.R.string.cancel, null);
             builder.setOnDismissListener(dialog -> mHost.dismissActionMode());
             builder.create().show();
@@ -1220,6 +1311,10 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
     }
 
     private void handleMessageClick(final ConversationMessageView messageView) {
+        if (mBatchMode) {
+            toggleBatchMessage(messageView.getData().getMessageId());
+            return;
+        }
         if (messageView != mSelectedMessage) {
             final ConversationMessageData data = messageView.getData();
             final boolean isReadyToSend = isReadyForAction();

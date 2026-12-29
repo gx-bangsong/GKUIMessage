@@ -12,17 +12,21 @@ def requiredAospJars = [
         "framework-stubs.jar" // optional platform/internal API stubs for local compilation
 ]
 def aospJarFiles = aospDepsDir == null ? [] : requiredAospJars.collect { file("${aospDepsDir}/${it}") }
+// framework-stubs.jar IS android.jar: compile-only, never packaged (it contains
+// its own AndroidManifest.xml which collides when the APK is assembled).
+def packagedAospJars = aospJarFiles.findAll { !it.name.startsWith("framework-stubs") }
+def compileOnlyAospJars = aospJarFiles.findAll { it.name.startsWith("framework-stubs") }
 
 android {
     namespace "com.android.messaging"
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.android.messaging"
-        minSdk 33
+        applicationId "com.gkui.messaging"
+        minSdk 26
         targetSdk 34
-        versionCode 10001040
-        versionName "1.0.001"
+        versionCode 10001048
+        versionName "1.0.48"
     }
 
     sourceSets {
@@ -62,9 +66,12 @@ dependencies {
     implementation "androidx.viewpager:viewpager:1.0.0"
     implementation "com.google.android.material:material:1.12.0"
     implementation "com.google.guava:guava:33.3.1-android"
+    // PhoneUtils / android.support.v7.mms.PhoneNumberHelper
+    implementation "com.googlecode.libphonenumber:libphonenumber:8.13.28"
 
     // These are AOSP-only static libraries, not Maven artifacts. See README_GRADLE.md.
-    compileOnly files(aospJarFiles)
+    implementation files(packagedAospJars)
+    compileOnly files(compileOnlyAospJars)
 }
 
 tasks.register("verifyAospDependencies") {

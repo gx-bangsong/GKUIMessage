@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="company_name_rules_title">Company name rules</string>
+    <string name="company_name_rule_add">Add rule</string>
+    <string name="company_name_rule_new">New rule</string>
+    <string name="company_name_rule_edit">Edit rule</string>
+    <string name="company_name_rule_save">Save</string>
+    <string name="company_name_rule_delete">Delete</string>
+    <string name="company_name_rule_pattern">Regex (group 1 is the name)</string>
+    <string name="company_name_rule_priority">Priority (lower runs first)</string>
+    <string name="company_name_rule_enabled">Enabled</string>
+    <string name="company_name_rule_off">(off)</string>
+    <string name="company_name_rule_invalid">Invalid regex or priority</string>
+    <string name="company_name_rules_menu">Company name rules</string>
+</resources>

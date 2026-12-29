@@ -383,12 +383,11 @@ public class SyncMessagesAction extends Action implements Parcelable {
             } else {
                 // Succeeded
                 final ArrayList<SmsMessage> smsToAdd =
-                        response.getParcelableArrayList(BUNDLE_KEY_SMS_MESSAGES, SmsMessage.class);
+                        response.getParcelableArrayList(BUNDLE_KEY_SMS_MESSAGES);
                 final ArrayList<MmsMessage> mmsToAdd =
-                        response.getParcelableArrayList(BUNDLE_KEY_MMS_MESSAGES, MmsMessage.class);
+                        response.getParcelableArrayList(BUNDLE_KEY_MMS_MESSAGES);
                 final ArrayList<LocalDatabaseMessage> messagesToDelete =
-                        response.getParcelableArrayList(BUNDLE_KEY_MESSAGES_TO_DELETE,
-                                LocalDatabaseMessage.class);
+                        response.getParcelableArrayList(BUNDLE_KEY_MESSAGES_TO_DELETE);
 
                 final int messagesUpdated = smsToAdd.size() + mmsToAdd.size()
                         + messagesToDelete.size();

@@ -213,6 +213,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         /* If this conversation is archived */
         public static final String ARCHIVE_STATUS = "archive_status";
 
+        /* Time the conversation was moved to the trash (ms). 0 means not trashed. */
+        public static final String TRASHED_AT = "trashed_at";
+        public static final String COMPANY_GROUP = "company_group";
+
         /* Timestamp for sorting purposes */
         public static final String SORT_TIMESTAMP = "sort_timestamp";
 
@@ -289,7 +293,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + ConversationColumns.SMS_SERVICE_CENTER + " TEXT ,"
                     + ConversationColumns.IS_ENTERPRISE + " INT DEFAULT(0), "
                     + ConversationColumns.CATEGORY_ID + " INT DEFAULT(1), "
-                    + ConversationColumns.CLASSIFIED_AT + " INT DEFAULT(0)"
+                    + ConversationColumns.CLASSIFIED_AT + " INT DEFAULT(0), "
+                    + ConversationColumns.TRASHED_AT + " INT DEFAULT(0), "
+                    + ConversationColumns.COMPANY_GROUP + " TEXT"
                     + ");";
 
     private static final String CONVERSATIONS_TABLE_SMS_THREAD_ID_INDEX_SQL =
@@ -367,6 +373,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         /* The detailed status (RESPONSE_STATUS or RETRIEVE_STATUS) for MMS message */
         public static final String RAW_TELEPHONY_STATUS = "raw_status";
+        public static final String TRASHED_AT = "trashed_at";
     }
 
     // Messages table SQL
@@ -374,6 +381,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             "CREATE TABLE " + MESSAGES_TABLE + " ("
                     + MessageColumns._ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                     + MessageColumns.CONVERSATION_ID + " INT, "
+                    + MessageColumns.TRASHED_AT + " INT DEFAULT(0), "
                     + MessageColumns.SENDER_PARTICIPANT_ID + " INT, "
                     + MessageColumns.SENT_TIMESTAMP + " INT DEFAULT(0), "
                     + MessageColumns.RECEIVED_TIMESTAMP + " INT DEFAULT(0), "

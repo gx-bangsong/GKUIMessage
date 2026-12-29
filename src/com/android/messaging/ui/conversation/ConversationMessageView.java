@@ -258,6 +258,12 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
      * @param oneOnOne Whether this is a 1:1 conversation
      */
     public void bind(final Cursor cursor, final boolean oneOnOne, final String selectedMessageId) {
+        bind(cursor, oneOnOne, selectedMessageId, null);
+    }
+
+    /** Binds the view; messages in batchMessageIds are shown as selected too. */
+    public void bind(final Cursor cursor, final boolean oneOnOne, final String selectedMessageId,
+            final java.util.Set<String> batchMessageIds) {
         mOneOnOne = oneOnOne;
 
         // Update our UI model
@@ -267,7 +273,8 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
         } catch (final NumberFormatException exception) {
             mSmsCardView.setVisibility(GONE);
         }
-        setSelected(TextUtils.equals(mData.getMessageId(), selectedMessageId));
+        setSelected(TextUtils.equals(mData.getMessageId(), selectedMessageId)
+                || (batchMessageIds != null && batchMessageIds.contains(mData.getMessageId())));
 
         // Update text and image content for the view.
         updateViewContent();

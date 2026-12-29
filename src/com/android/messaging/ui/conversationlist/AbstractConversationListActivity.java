@@ -239,6 +239,10 @@ public abstract class AbstractConversationListActivity extends BugleActionBarAct
                     (MultiSelectActionModeCallback) getActionModeCallback();
             multiSelectActionMode.toggleSelect(listData, conversationListItemData);
             mConversationListFragment.updateUi();
+        } else if (!android.text.TextUtils.isEmpty(conversationListItemData.getCompanyGroup())) {
+            startActivity(new android.content.Intent(this, CompanyMessagesActivity.class)
+                    .putExtra(CompanyMessagesActivity.EXTRA_COMPANY_GROUP,
+                            conversationListItemData.getCompanyGroup()));
         } else {
             final String conversationId = conversationListItemData.getConversationId();
             Bundle sceneTransitionAnimationOptions = null;

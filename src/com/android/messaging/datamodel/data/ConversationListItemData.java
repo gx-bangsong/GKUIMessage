@@ -69,6 +69,7 @@ public class ConversationListItemData {
     private int mCategoryId;
     private String mCategoryName;
     private int mCategoryColor;
+    private String mCompanyGroup;
 
     public ConversationListItemData() {
     }
@@ -121,6 +122,11 @@ public class ConversationListItemData {
         mCategoryId = cursor.getInt(INDEX_CATEGORY_ID);
         mCategoryName = cursor.getString(INDEX_CATEGORY_NAME);
         mCategoryColor = cursor.isNull(INDEX_CATEGORY_COLOR) ? 0 : cursor.getInt(INDEX_CATEGORY_COLOR);
+        mCompanyGroup = cursor.isNull(INDEX_COMPANY_GROUP) ? null : cursor.getString(INDEX_COMPANY_GROUP);
+        if (!android.text.TextUtils.isEmpty(mCompanyGroup) && !cursor.isNull(INDEX_GROUP_UNREAD)
+                && cursor.getInt(INDEX_GROUP_UNREAD) > 0) {
+            mIsRead = false;
+        }
     }
 
     public String getConversationId() {
@@ -128,7 +134,7 @@ public class ConversationListItemData {
     }
 
     public String getName() {
-        return mName;
+        return !TextUtils.isEmpty(mCompanyGroup) ? mCompanyGroup : mName;
     }
 
     public String getIcon() {
@@ -182,6 +188,10 @@ public class ConversationListItemData {
 
     public String getCategoryName() {
         return mCategoryName;
+    }
+
+    public String getCompanyGroup() {
+        return mCompanyGroup;
     }
 
     public int getCategoryColor() {
@@ -372,7 +382,15 @@ public class ConversationListItemData {
             + DatabaseHelper.CONVERSATIONS_TABLE + '.' + ConversationColumns.SNIPPET_TEXT
             + " as " + ConversationListViewColumns.SNIPPET_TEXT + ", "
             + DatabaseHelper.CONVERSATIONS_TABLE + '.' + ConversationColumns.SUBJECT_TEXT
-            + " as " + ConversationListViewColumns.SUBJECT_TEXT + " "
+            + " as " + ConversationListViewColumns.SUBJECT_TEXT + ", "
+            + DatabaseHelper.CONVERSATIONS_TABLE + "." + ConversationColumns.TRASHED_AT
+            + " as " + ConversationListViewColumns.TRASHED_AT + ", "
+            + DatabaseHelper.CONVERSATIONS_TABLE + '.' + ConversationColumns.COMPANY_GROUP
+            + " as " + ConversationListViewColumns.COMPANY_GROUP + " "
+            + ", (SELECT COUNT(*) FROM " + DatabaseHelper.CONVERSATIONS_TABLE + " AS g JOIN " + DatabaseHelper.MESSAGES_TABLE + " AS gm ON gm._id = g.latest_message_id"
+            + " WHERE g.company_group = " + DatabaseHelper.CONVERSATIONS_TABLE + ".company_group"
+            + " AND g.company_group <> '' AND g.archive_status = 0 AND g.trashed_at = 0 AND gm.read = 0)"
+            + " as " + ConversationListViewColumns.GROUP_UNREAD + " "
             + " FROM " + DatabaseHelper.CONVERSATIONS_TABLE
             + " LEFT JOIN " + DatabaseHelper.MESSAGES_TABLE + " ON ("
             + DatabaseHelper.CONVERSATIONS_TABLE + '.' +  ConversationColumns.LATEST_MESSAGE_ID
@@ -386,6 +404,7 @@ public class ConversationListItemData {
         public static final String _ID = ConversationColumns._ID;
         static final String NAME = ConversationColumns.NAME;
         static final String ARCHIVE_STATUS = ConversationColumns.ARCHIVE_STATUS;
+        static final String TRASHED_AT = ConversationColumns.TRASHED_AT;
         static final String READ = MessageColumns.READ;
         static final String SORT_TIMESTAMP = ConversationColumns.SORT_TIMESTAMP;
         static final String PREVIEW_URI = ConversationColumns.PREVIEW_URI;
@@ -415,6 +434,8 @@ public class ConversationListItemData {
                 "snippet_sender_display_destination";
         static final String IS_ENTERPRISE = ConversationColumns.IS_ENTERPRISE;
         static final String CATEGORY_ID = ConversationColumns.CATEGORY_ID;
+        static final String COMPANY_GROUP = ConversationColumns.COMPANY_GROUP;
+        static final String GROUP_UNREAD = "group_unread";
         static final String CATEGORY_NAME = "category_name";
         static final String CATEGORY_COLOR = "category_color";
     }
@@ -450,6 +471,8 @@ public class ConversationListItemData {
         ConversationListViewColumns.CATEGORY_ID,
         ConversationListViewColumns.CATEGORY_NAME,
         ConversationListViewColumns.CATEGORY_COLOR,
+        ConversationListViewColumns.COMPANY_GROUP,
+        ConversationListViewColumns.GROUP_UNREAD,
     };
 
     private static final int INDEX_ID = 0;
@@ -482,6 +505,8 @@ public class ConversationListItemData {
     private static final int INDEX_CATEGORY_ID = 27;
     private static final int INDEX_CATEGORY_NAME = 28;
     private static final int INDEX_CATEGORY_COLOR = 29;
+    private static final int INDEX_COMPANY_GROUP = 30;
+    private static final int INDEX_GROUP_UNREAD = 31;
 
     private static final String DIVIDER_TEXT = ", ";
 

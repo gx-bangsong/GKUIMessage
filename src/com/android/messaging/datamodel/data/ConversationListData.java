@@ -45,13 +45,20 @@ public class ConversationListData extends BindableData
 
     private static final String TAG = LogUtil.BUGLE_DATAMODEL_TAG;
     private static final String BINDING_ID = "bindingId";
+
+
     public static final String SORT_ORDER =
             ConversationListViewColumns.SORT_TIMESTAMP + " DESC";
 
     private static final String WHERE_ARCHIVED =
-            "(" + ConversationListViewColumns.ARCHIVE_STATUS + " = 1)";
+            "(" + ConversationListViewColumns.ARCHIVE_STATUS + " = 1 AND " + ConversationListViewColumns.TRASHED_AT + " = 0)";
     public static final String WHERE_NOT_ARCHIVED =
-            "(" + ConversationListViewColumns.ARCHIVE_STATUS + " = 0)";
+            "(" + ConversationListViewColumns.ARCHIVE_STATUS + " = 0 AND " + ConversationListViewColumns.TRASHED_AT + " = 0)";
+
+    // Non-archived list: for each company group only the newest visible conversation is shown.
+    private static final String WHERE_NOT_ARCHIVED_MERGED_BY_COMPANY =
+            "(" + WHERE_NOT_ARCHIVED + " AND (" + ConversationListViewColumns.COMPANY_GROUP + " IS NULL OR " + ConversationListViewColumns.COMPANY_GROUP + " = '' OR "
+            + ConversationListViewColumns._ID + " = (SELECT v2." + ConversationListViewColumns._ID + " FROM " + ConversationListItemData.getConversationListView() + " AS v2 WHERE v2." + ConversationListViewColumns.COMPANY_GROUP + " = " + ConversationListItemData.getConversationListView() + "." + ConversationListViewColumns.COMPANY_GROUP + " AND v2." + ConversationListViewColumns.ARCHIVE_STATUS + " = 0 AND v2." + ConversationListViewColumns.TRASHED_AT + " = 0 ORDER BY v2." + ConversationListViewColumns.SORT_TIMESTAMP + " DESC LIMIT 1)))";
 
     public interface ConversationListDataListener {
         void onConversationListCursorUpdated(ConversationListData data, Cursor cursor);
@@ -101,7 +108,7 @@ public class ConversationListData extends BindableData
                     loader = new BoundCursorLoader(bindingId, mContext,
                             MessagingContentProvider.CONVERSATIONS_URI,
                             ConversationListItemData.PROJECTION,
-                            mArchivedMode ? WHERE_ARCHIVED : WHERE_NOT_ARCHIVED,
+                            mArchivedMode ? WHERE_ARCHIVED : WHERE_NOT_ARCHIVED_MERGED_BY_COMPANY,
                             null,       // selection args
                             SORT_ORDER);
                     break;

@@ -220,8 +220,7 @@ public class MmsService extends Service {
             // embedded in the intent to make sure it is indeed from the
             // the current life of this service.
             if (fromThisProcess(intent)) {
-                final MmsRequest request = intent.getParcelableExtra(EXTRA_REQUEST,
-                        MmsRequest.class);
+                final MmsRequest request = (MmsRequest) intent.getParcelableExtra(EXTRA_REQUEST);
                 if (request != null) {
                     try {
                         retainService(request, () -> {

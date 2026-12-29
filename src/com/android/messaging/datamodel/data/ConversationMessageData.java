@@ -769,7 +769,8 @@ public class ConversationMessageData {
             + '=' + DatabaseHelper.PARTICIPANTS_TABLE + '.' + ParticipantColumns._ID + ")"
             // Exclude draft messages from main view
             + " WHERE (" + DatabaseHelper.MESSAGES_TABLE + "." + MessageColumns.STATUS
-            + " <> " + MessageData.BUGLE_STATUS_OUTGOING_DRAFT;
+            + " <> " + MessageData.BUGLE_STATUS_OUTGOING_DRAFT
+            + " AND " + DatabaseHelper.MESSAGES_TABLE + "." + MessageColumns.TRASHED_AT + " = 0";
 
     // This query is mostly static, except for the injection of conversation id. This is for
     // performance reasons, to ensure that the query uses indices and does not trigger full scans

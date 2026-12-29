@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Material You dynamic colours, API 31+ only.
+
+    The base values/ bucket must hold literal ARGB values because @android:color/system_*
+    does not exist before Android 12 (it resolves to nothing and TypedArray.getColor()
+    throws UnsupportedOperationException). Restoring the dynamic references here keeps
+    the Android 12+ look unchanged.
+-->
+<resources>
+    <color name="primary_color">@android:color/system_accent1_600</color>
+    <color name="action_bar_title_text_color">@android:color/system_neutral1_0</color>
+    <color name="action_bar_background_color">@android:color/system_accent1_600</color>
+    <color name="action_bar_background_color_dark">@android:color/system_accent1_700</color>
+    <color name="contextual_action_bar_background_color">@android:color/system_accent1_600</color>
+    <color name="archived_conversation_action_bar_background_color">@android:color/system_accent1_700</color>
+    <color name="archived_conversation_action_bar_background_color_dark">@android:color/system_accent1_600</color>
+    <color name="message_bubble_color_selected">@android:color/system_accent3_300</color>
+    <color name="text_highlight_color">@android:color/system_accent1_100</color>
+</resources>

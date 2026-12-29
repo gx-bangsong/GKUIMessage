@@ -228,20 +228,20 @@ public class ActionServiceImpl extends JobIntentService {
         actionBundle.setClassLoader(getClassLoader());
         switch(opcode) {
             case OP_START_ACTION: {
-                action = actionBundle.getParcelable(BUNDLE_ACTION, Action.class);
+                action = (Action) actionBundle.getParcelable(BUNDLE_ACTION);
                 executeAction(action);
                 break;
             }
 
             case OP_RECEIVE_BACKGROUND_RESPONSE: {
-                action = actionBundle.getParcelable(BUNDLE_ACTION, Action.class);
+                action = (Action) actionBundle.getParcelable(BUNDLE_ACTION);
                 final Bundle response = intent.getBundleExtra(EXTRA_WORKER_RESPONSE);
                 processBackgroundResponse(action, response);
                 break;
             }
 
             case OP_RECEIVE_BACKGROUND_FAILURE: {
-                action = actionBundle.getParcelable(BUNDLE_ACTION, Action.class);
+                action = (Action) actionBundle.getParcelable(BUNDLE_ACTION);
                 processBackgroundFailure(action);
                 break;
             }

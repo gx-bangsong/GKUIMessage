@@ -575,6 +575,28 @@ public class BugleDatabaseOperations {
         updateConversationRowIfExists(dbWrapper, conversationId, values);
     }
 
+    @DoesNotRunOnMainThread
+    public static void updateConversationTrashStatusInTransaction(final DatabaseWrapper dbWrapper,
+            final String conversationId, final boolean trashed) {
+        Assert.isNotMainThread();
+        Assert.isTrue(dbWrapper.getDatabase().inTransaction());
+        final ContentValues values = new ContentValues();
+        values.put(ConversationColumns.TRASHED_AT, trashed ? System.currentTimeMillis() : 0);
+        updateConversationRowIfExists(dbWrapper, conversationId, values);
+    }
+    @DoesNotRunOnMainThread
+    public static void updateMessageTrashStatusInTransaction(final DatabaseWrapper dbWrapper,
+            final String messageId, final boolean trashed) {
+        Assert.isNotMainThread();
+        Assert.isTrue(dbWrapper.getDatabase().inTransaction());
+        final ContentValues values = new ContentValues();
+        values.put(MessageColumns.TRASHED_AT, trashed ? System.currentTimeMillis() : 0);
+        dbWrapper.getDatabase().update(DatabaseHelper.MESSAGES_TABLE, values,
+                MessageColumns._ID + "=?", new String[] { messageId });
+        dbWrapper.getDatabase().execSQL(
+                "UPDATE conversations SET snippet_text = COALESCE((SELECT p.text FROM parts p JOIN messages m ON p.message_id = m._id WHERE m.conversation_id = conversations._id AND m.trashed_at = 0 AND p.content_type = 'text/plain' AND p.text IS NOT NULL ORDER BY m.received_timestamp DESC LIMIT 1), '') WHERE _id = (SELECT conversation_id FROM messages WHERE _id = ?)",
+                new Object[] { messageId });
+    }
     static void addSnippetTextAndPreviewToContentValues(final MessageData message,
             final boolean showDraft, final ContentValues values) {
         values.put(ConversationColumns.SHOW_DRAFT, showDraft ? 1 : 0);

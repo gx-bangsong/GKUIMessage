@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Custom attributes declared by com.android.ex.chips (libchips).
+    Upstream: frameworks/opt/chips/res/values/attrs.xml. Merged here because the jar we
+    assemble from source holds classes only.
+-->
+<resources>
+    <declare-styleable name="RecipientEditTextView">
+        <attr name="avatarPosition">
+            <enum name="end" value="0" />
+            <enum name="start" value="1" />
+        </attr>
+        <attr name="chipBackground" format="reference" />
+        <attr name="chipDelete" format="reference" />
+        <attr name="chipFontSize" format="reference" />
+        <attr name="chipHeight" format="reference" />
+        <attr name="chipPadding" format="reference" />
+        <attr name="disableDelete" format="boolean" />
+        <attr name="invalidChipBackground" format="reference" />
+        <attr name="imageSpanAlignment">
+            <enum name="bottom" value="0"/>
+            <enum name="baseline" value="1"/>
+        </attr>
+        <attr name="unselectedChipBackgroundColor" format="color" />
+        <attr name="unselectedChipTextColor" format="color" />
+    </declare-styleable>
+    <attr name="chipFilterStyle" format="reference" />
+</resources>

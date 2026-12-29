@@ -9,19 +9,23 @@ import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.android.messaging.R;
 import com.android.messaging.card.CardType;
 import com.android.messaging.card.SmsCard;
 import com.android.messaging.card.SmsCardRepository;
+import com.android.messaging.card.SmsCardSettings;
 import com.android.messaging.util.ColorContrastUtil;
 import com.android.messaging.util.ThreadUtil;
 import com.google.android.material.button.MaterialButton;
@@ -37,7 +41,13 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** MD3 visual renderer for a persisted local SMS card placed above the message bubble. */
+/**
+ * MD3 visual renderer for a persisted local SMS card placed above the message bubble.
+ *
+ * <p>All visible strings come from resources, the expand affordance is a real icon with a
+ * 48dp touch target, and every colour is resolved from the active Material theme so that
+ * light/dark and dynamic colour both stay legible.
+ */
 public final class SmsCardView extends MaterialCardView {
     private static final ExecutorService LOADER = Executors.newSingleThreadExecutor(runnable -> {
         final Thread thread = new Thread(runnable, "SmsCardViewLoader");
@@ -45,55 +55,72 @@ public final class SmsCardView extends MaterialCardView {
         return thread;
     });
 
+    private static final float CONFIDENCE_VISIBLE = .5f;
+    private static final float CONFIDENCE_TRUSTED = .8f;
+
     private final LinearLayout mRoot;
     private final LinearLayout mHeader;
     private final TextView mTitle;
     private final Chip mStatus;
-    private final MaterialButton mExpand;
+    private final ImageView mExpand;
     private final LinearLayout mDetails;
     private final LinearLayout mActions;
     private final HorizontalScrollView mActionsScroll;
-    private long mBoundMessageId = -1;
+    private final int mTouchTarget;
     @Nullable private SmsCard mCard;
+    private long mBoundMessageId = -1;
+    private boolean mExpanded;
 
     public SmsCardView(final Context context, final android.util.AttributeSet attrs) {
         super(context, attrs);
         setRadius(dp(16));
         setCardElevation(dp(1));
         setUseCompatPadding(true);
-        setCardBackgroundColor(resolveSurfaceColor());
+        setCardBackgroundColor(themeColor(com.google.android.material.R.attr.colorSurface,
+                0xfff6f3f8));
+        mTouchTarget = getResources().getDimensionPixelSize(R.dimen.sms_card_touch_target);
+
         mRoot = vertical();
-        mRoot.setPadding(dp(12), dp(8), dp(12), dp(8));
+        mRoot.setPadding(dp(16), dp(12), dp(12), dp(12));
         addView(mRoot, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
         mHeader = new LinearLayout(context);
         mHeader.setGravity(Gravity.CENTER_VERTICAL);
         mHeader.setOrientation(LinearLayout.HORIZONTAL);
         mTitle = new TextView(context);
-        mTitle.setTextSize(16);
-        mTitle.setTextColor(onSurfaceColor());
-        mTitle.setSingleLine(true);
+        mTitle.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium);
+        mTitle.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface, 0xff1b1b1f));
+        mTitle.setMaxLines(2);
         mTitle.setEllipsize(TextUtils.TruncateAt.END);
-        mTitle.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         mHeader.addView(mTitle, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
-        mStatus = new Chip(context, null, com.google.android.material.R.attr.chipFilterStyle);
+
+        mStatus = new Chip(context, null, com.google.android.material.R.attr.chipStyle);
         mStatus.setCheckable(false);
         mStatus.setClickable(false);
         mStatus.setSingleLine(true);
         mStatus.setEllipsize(TextUtils.TruncateAt.END);
-        mStatus.setMaxWidth(dp(96));
+        mStatus.setMaxWidth(getResources().getDimensionPixelSize(
+                R.dimen.sms_card_status_max_width));
+        mStatus.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelLarge);
         mHeader.addView(mStatus);
-        mExpand = new MaterialButton(context, null,
-                com.google.android.material.R.attr.materialButtonTextButtonStyle);
-        mExpand.setText("⌄");
-        mExpand.setMinWidth(0);
-        mExpand.setMinHeight(0);
-        mHeader.addView(mExpand);
+
+        mExpand = new ImageView(context);
+        mExpand.setScaleType(ImageView.ScaleType.CENTER);
+        mExpand.setImageResource(R.drawable.ic_sms_card_expand_more);
+        mExpand.setContentDescription(context.getString(R.string.sms_card_expand));
+        mExpand.setBackgroundResource(borderlessSelectable(context));
+        mExpand.setClickable(true);
+        mExpand.setFocusable(true);
+        final LinearLayout.LayoutParams expandParams =
+                new LinearLayout.LayoutParams(mTouchTarget, mTouchTarget);
+        expandParams.setMarginEnd(-dp(8));
+        mHeader.addView(mExpand, expandParams);
         mRoot.addView(mHeader);
 
         mDetails = vertical();
-        mDetails.setPadding(0, dp(6), 0, 0);
+        mDetails.setPadding(0, dp(4), 0, 0);
         mRoot.addView(mDetails);
+
         mActions = new LinearLayout(context);
         mActions.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         mActions.setOrientation(LinearLayout.HORIZONTAL);
@@ -104,6 +131,16 @@ public final class SmsCardView extends MaterialCardView {
                 LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
         mRoot.addView(mActionsScroll, new LinearLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+
+        mExpand.setOnClickListener(view -> {
+            if (mCard == null) return;
+            mExpanded = !mExpanded;
+            applyExpandedState();
+            final long id = mCard.id;
+            LOADER.execute(() -> SmsCardRepository.setExpanded(id, mExpanded));
+            requestLayout();
+        });
+
         setVisibility(GONE);
     }
 
@@ -123,7 +160,8 @@ public final class SmsCardView extends MaterialCardView {
     }
 
     private void render() {
-        if (mCard == null || mCard.confidence < .5f) {
+        if (mCard == null || mCard.confidence < CONFIDENCE_VISIBLE
+                || !SmsCardSettings.isTypeEnabled(getContext(), mCard.cardType)) {
             setVisibility(GONE);
             requestLayout();
             return;
@@ -133,31 +171,27 @@ public final class SmsCardView extends MaterialCardView {
         catch (final JSONException exception) { setVisibility(GONE); return; }
         setVisibility(VISIBLE);
         mTitle.setText(titleFor(mCard.cardType, data));
-        final String status = statusFor(mCard.cardType, data);
-        mStatus.setText(status);
+        mStatus.setText(statusFor(mCard.cardType, data));
         final int statusBackground = colorFor(mCard.cardType);
         mStatus.setChipBackgroundColor(ColorStateList.valueOf(statusBackground));
         mStatus.setTextColor(ColorContrastUtil.readableContentColor(statusBackground));
-        final boolean expanded = mCard.isExpanded || mCard.confidence >= .8f;
+        mExpanded = mCard.isExpanded || mCard.confidence >= CONFIDENCE_TRUSTED;
         mDetails.removeAllViews();
-        addFields(data, expanded);
-        mDetails.setVisibility(expanded ? VISIBLE : GONE);
-        mExpand.setText(expanded ? "⌃" : "⌄");
-        mExpand.setOnClickListener(view -> {
-            if (mCard == null) return;
-            final boolean next = !mDetails.isShown();
-            mDetails.setVisibility(next ? VISIBLE : GONE);
-            mExpand.setText(next ? "⌃" : "⌄");
-            final long id = mCard.id;
-            LOADER.execute(() -> SmsCardRepository.setExpanded(id, next));
-            requestLayout();
-        });
+        addFields(data);
         buildActions(data);
+        applyExpandedState();
         requestLayout();
     }
 
-    private void addFields(@NonNull final JSONObject data, final boolean expanded) {
-        if (!expanded) return;
+    private void applyExpandedState() {
+        mDetails.setVisibility(mExpanded ? VISIBLE : GONE);
+        mExpand.setImageResource(mExpanded
+                ? R.drawable.ic_sms_card_expand_less : R.drawable.ic_sms_card_expand_more);
+        mExpand.setContentDescription(getContext().getString(mExpanded
+                ? R.string.sms_card_collapse : R.string.sms_card_expand));
+    }
+
+    private void addFields(@NonNull final JSONObject data) {
         final Iterator<String> keys = data.keys();
         while (keys.hasNext()) {
             final String key = keys.next();
@@ -166,17 +200,25 @@ public final class SmsCardView extends MaterialCardView {
             if (TextUtils.isEmpty(value)) continue;
             final LinearLayout row = new LinearLayout(getContext());
             row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(2), 0, dp(2));
             final TextView label = new TextView(getContext());
             label.setText(labelFor(key));
-            label.setTextColor(onSurfaceVariantColor());
-            row.addView(label, new LinearLayout.LayoutParams(dp(92), LayoutParams.WRAP_CONTENT));
+            label.setTextAppearance(
+                    com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+            label.setTextColor(themeColor(
+                    com.google.android.material.R.attr.colorOnSurfaceVariant, 0xff45464f));
+            label.setSingleLine(true);
+            label.setEllipsize(TextUtils.TruncateAt.END);
+            row.addView(label, new LinearLayout.LayoutParams(dp(96), LayoutParams.WRAP_CONTENT));
             final TextView text = new TextView(getContext());
             text.setText(value);
-            text.setTextSize(14);
-            text.setTextColor(onSurfaceColor());
+            text.setTextAppearance(
+                    com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+            text.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface,
+                    0xff1b1b1f));
             row.addView(text, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
             if (isCoreField(key)) {
-                final MaterialButton copy = actionButton("复制");
+                final MaterialButton copy = actionButton(R.string.sms_card_copy);
                 copy.setOnClickListener(view -> copy(value));
                 row.addView(copy);
             }
@@ -184,8 +226,13 @@ public final class SmsCardView extends MaterialCardView {
         }
         if (mCard != null && mCard.cardType == CardType.OTP_CARD) {
             final TextView source = new TextView(getContext());
-            source.setText(data.optString("sourceApp"));
-            source.setTextColor(onSurfaceVariantColor());
+            source.setText(data.optString("sourceApp",
+                    getContext().getString(R.string.sms_card_otp_source_default)));
+            source.setTextAppearance(
+                    com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+            source.setTextColor(themeColor(
+                    com.google.android.material.R.attr.colorOnSurfaceVariant, 0xff45464f));
+            source.setPadding(0, dp(4), 0, 0);
             mDetails.addView(source);
         }
     }
@@ -195,55 +242,77 @@ public final class SmsCardView extends MaterialCardView {
         final List<MaterialButton> buttons = new ArrayList<>();
         switch (mCard.cardType) {
             case OTP_CARD:
-                buttons.add(button("复制验证码", view -> copy(data.optString("otp"))));
+                buttons.add(button(R.string.sms_card_action_copy_code,
+                        view -> copy(data.optString("otp"))));
                 break;
             case BANK_CARD:
             case RECHARGE_CARD:
-                buttons.add(button("复制金额", view -> copy(data.optString("amount"))));
-                buttons.add(button("复制明细", view -> copy(data.toString())));
+                buttons.add(button(R.string.sms_card_action_copy_amount,
+                        view -> copy(data.optString("amount"))));
+                buttons.add(button(R.string.sms_card_action_copy_detail,
+                        view -> copy(data.toString())));
                 break;
             case EXPRESS_CARD:
-                buttons.add(button("复制单号", view -> copy(data.optString("trackingNumber"))));
-                buttons.add(button("查询物流", view -> browser("https://www.baidu.com/s?wd="
-                        + Uri.encode(data.optString("trackingNumber") + " 物流"))));
+                buttons.add(button(R.string.sms_card_action_copy_tracking,
+                        view -> copy(data.optString("trackingNumber"))));
+                buttons.add(button(R.string.sms_card_action_track, view -> browser(
+                        "https://www.baidu.com/s?wd="
+                                + Uri.encode(data.optString("trackingNumber") + " 物流"))));
                 break;
             case TRAIN_CARD:
-                buttons.add(button("添加日历", view -> addCalendar(data)));
-                buttons.add(button("复制票号", view -> copy(data.optString("trainNumber"))));
-                buttons.add(button("查看车次", view -> browser("https://www.12306.cn")));
+                buttons.add(button(R.string.sms_card_action_add_calendar, this::addCalendar));
+                buttons.add(button(R.string.sms_card_action_copy_train,
+                        view -> copy(data.optString("trainNumber"))));
+                buttons.add(button(R.string.sms_card_action_view_train,
+                        view -> browser("https://www.12306.cn")));
                 break;
             case FLIGHT_CARD:
-                buttons.add(button("添加日历", view -> addCalendar(data)));
-                buttons.add(button("复制航班号", view -> copy(data.optString("flightNumber"))));
-                buttons.add(button("查询状态", view -> launchFlightStatus(data.optString("flightNumber"))));
+                buttons.add(button(R.string.sms_card_action_add_calendar, this::addCalendar));
+                buttons.add(button(R.string.sms_card_action_copy_flight,
+                        view -> copy(data.optString("flightNumber"))));
+                buttons.add(button(R.string.sms_card_action_flight_status,
+                        view -> launchFlightStatus(data.optString("flightNumber"))));
                 break;
             case APPOINTMENT_CARD:
-                buttons.add(button("添加日历", view -> addCalendar(data)));
+                buttons.add(button(R.string.sms_card_action_add_calendar, this::addCalendar));
                 if (!TextUtils.isEmpty(data.optString("location"))) {
-                    buttons.add(button("复制地址", view -> copy(data.optString("location"))));
+                    buttons.add(button(R.string.sms_card_action_copy_address,
+                            view -> copy(data.optString("location"))));
                 }
                 if (!TextUtils.isEmpty(data.optString("contactPhone"))) {
-                    buttons.add(button("拨打电话", view -> call(data.optString("contactPhone"))));
+                    buttons.add(button(R.string.sms_card_action_call,
+                            view -> call(data.optString("contactPhone"))));
                 }
                 break;
             default:
                 break;
         }
-        for (int i = 0; i < Math.min(3, buttons.size()); i++) mActions.addView(buttons.get(i));
+        // MD3 allows at most two text buttons; anything else moves into an overflow menu
+        // so that no action is silently clipped at the card edge.
+        final int inline = Math.min(2, buttons.size());
+        for (int i = 0; i < inline; i++) mActions.addView(buttons.get(i));
+        if (buttons.size() > inline) {
+            final MaterialButton more = actionButton(R.string.sms_card_more);
+            more.setOnClickListener(view -> showOverflow(view, buttons.subList(inline, buttons.size())));
+            mActions.addView(more);
+        }
     }
 
-    private MaterialButton button(final String text, final View.OnClickListener listener) {
-        final MaterialButton button = actionButton(text);
+    private MaterialButton button(final int textRes, final View.OnClickListener listener) {
+        final MaterialButton button = actionButton(textRes);
         button.setOnClickListener(listener);
         return button;
     }
 
-    private MaterialButton actionButton(final String text) {
+    private MaterialButton actionButton(final int textRes) {
         final MaterialButton button = new MaterialButton(getContext(), null,
-                com.google.android.material.R.attr.materialButtonTextButtonStyle);
-        button.setText(text);
-        button.setMinHeight(0);
+                com.google.android.material.R.attr.borderlessButtonStyle);
+        button.setText(textRes);
+        button.setTextAppearance(
+                com.google.android.material.R.style.TextAppearance_Material3_LabelLarge);
+        button.setMinHeight(mTouchTarget);
         button.setMinWidth(0);
+        button.setPadding(dp(12), 0, dp(12), 0);
         return button;
     }
 
@@ -274,42 +343,112 @@ public final class SmsCardView extends MaterialCardView {
         catch (final RuntimeException ignored) { }
     }
 
-    private void addCalendar(@NonNull final JSONObject data) {
-        final Intent intent = new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI);
-        intent.putExtra(CalendarContract.Events.TITLE, titleFor(mCard.cardType, data));
-        intent.putExtra(CalendarContract.Events.DESCRIPTION, data.toString());
+    private void addCalendar(@NonNull final View view) {
+        if (mCard == null) return;
+        final Intent intent = new Intent(Intent.ACTION_INSERT)
+                .setData(CalendarContract.Events.CONTENT_URI);
+        intent.putExtra(CalendarContract.Events.TITLE, mTitle.getText().toString());
         try { getContext().startActivity(intent); } catch (final RuntimeException ignored) { }
     }
 
     @NonNull private String titleFor(final CardType type, final JSONObject data) {
         switch (type) {
-            case OTP_CARD: return "验证码 " + data.optString("otp");
-            case BANK_CARD: return data.optString("transactionType", "交易") + "通知";
-            case EXPRESS_CARD: return data.optString("company", "快递服务");
-            case TRAIN_CARD: return data.optString("trainNumber", "出行提醒");
-            case FLIGHT_CARD: return data.optString("flightNumber", "航班提醒");
-            case APPOINTMENT_CARD: return data.optString("subject", "预约提醒");
-            case RECHARGE_CARD: return data.optString("serviceType", "缴费通知");
-            default: return "服务通知";
+            case OTP_CARD:
+                return getContext().getString(R.string.sms_card_label_otp) + " "
+                        + data.optString("otp");
+            case BANK_CARD: {
+                final String kind = data.optString("transactionType",
+                        getContext().getString(R.string.sms_card_title_transaction));
+                return getContext().getString(R.string.sms_card_title_notice, kind);
+            }
+            case EXPRESS_CARD:
+                return data.optString("company",
+                        getContext().getString(R.string.sms_card_express_company_default));
+            case TRAIN_CARD:
+                return data.optString("trainNumber",
+                        getContext().getString(R.string.sms_card_title_train));
+            case FLIGHT_CARD:
+                return data.optString("flightNumber",
+                        getContext().getString(R.string.sms_card_title_flight));
+            case APPOINTMENT_CARD:
+                return data.optString("subject",
+                        getContext().getString(R.string.sms_card_title_appointment));
+            case RECHARGE_CARD:
+                return data.optString("serviceType",
+                        getContext().getString(R.string.sms_card_title_recharge));
+            default:
+                return getContext().getString(R.string.sms_card_title_fallback);
         }
     }
 
     @NonNull private String statusFor(final CardType type, final JSONObject data) {
-        return type == CardType.EXPRESS_CARD ? data.optString("status", "IN_TRANSIT")
-                : mCard.confidence >= .8f ? "已识别" : "点击展开";
+        if (type == CardType.EXPRESS_CARD) {
+            switch (data.optString("status", "IN_TRANSIT")) {
+                case "DELIVERED":
+                    return getContext().getString(R.string.sms_card_express_delivered);
+                case "OUT_FOR_DELIVERY":
+                    return getContext().getString(R.string.sms_card_express_out_for_delivery);
+                case "PENDING_PICKUP":
+                    return getContext().getString(R.string.sms_card_express_pending_pickup);
+                case "COLLECTED":
+                    return getContext().getString(R.string.sms_card_express_collected);
+                default:
+                    return getContext().getString(R.string.sms_card_express_in_transit);
+            }
+        }
+        return getContext().getString(mCard.confidence >= CONFIDENCE_TRUSTED
+                ? R.string.sms_card_status_recognized : R.string.sms_card_status_tap_expand);
     }
 
+    /** Status colours follow the active M3 tonal palette instead of fixed hex values. */
     private int colorFor(final CardType type) {
         switch (type) {
-            case EXPRESS_CARD: return 0xffef6c00;
-            case BANK_CARD: return 0xff2e7d32;
-            case OTP_CARD: return 0xff6a1b9a;
-            default: return 0xff1565c0;
+            case EXPRESS_CARD:
+                return themeColor(com.google.android.material.R.attr.colorTertiaryContainer,
+                        0xffffdcc2);
+            case BANK_CARD:
+                return themeColor(com.google.android.material.R.attr.colorSecondaryContainer,
+                        0xffe8def8);
+            case OTP_CARD:
+                return themeColor(com.google.android.material.R.attr.colorPrimaryContainer,
+                        0xffeaddff);
+            default:
+                return themeColor(com.google.android.material.R.attr.colorSurfaceVariant,
+                        0xffe7e0ec);
         }
     }
 
     @NonNull private String labelFor(@NonNull final String key) {
-        return key.replaceAll("([A-Z])", " $1").trim();
+        final int res;
+        switch (key) {
+            case "amount": res = R.string.sms_card_label_amount; break;
+            case "accountLast4": res = R.string.sms_card_label_account_last4; break;
+            case "merchantName": res = R.string.sms_card_label_merchant_name; break;
+            case "balance": res = R.string.sms_card_label_balance; break;
+            case "currency": res = R.string.sms_card_label_currency; break;
+            case "transactionType": res = R.string.sms_card_label_transaction_type; break;
+            case "otp": res = R.string.sms_card_label_otp; break;
+            case "trackingNumber": res = R.string.sms_card_label_tracking_number; break;
+            case "pickupCode": res = R.string.sms_card_label_pickup_code; break;
+            case "estimatedDelivery": res = R.string.sms_card_label_estimated_delivery; break;
+            case "location": res = R.string.sms_card_label_location; break;
+            case "company": res = R.string.sms_card_label_company; break;
+            case "trainNumber": res = R.string.sms_card_label_train_number; break;
+            case "route": res = R.string.sms_card_label_route; break;
+            case "departureTime": res = R.string.sms_card_label_departure_time; break;
+            case "seatNumber": res = R.string.sms_card_label_seat_number; break;
+            case "flightNumber": res = R.string.sms_card_label_flight_number; break;
+            case "gate": res = R.string.sms_card_label_gate; break;
+            case "airline": res = R.string.sms_card_label_airline; break;
+            case "subject": res = R.string.sms_card_label_subject; break;
+            case "dateTime": res = R.string.sms_card_label_date_time; break;
+            case "contactPhone": res = R.string.sms_card_label_contact_phone; break;
+            case "serviceType": res = R.string.sms_card_label_service_type; break;
+            case "account": res = R.string.sms_card_label_account; break;
+            case "expiry": res = R.string.sms_card_label_expiry; break;
+            default: return key.replaceAll("([A-Z])", " $1").trim();
+        }
+        return getContext().getString(res);
     }
 
     private boolean isCoreField(@NonNull final String key) {
@@ -317,25 +456,39 @@ public final class SmsCardView extends MaterialCardView {
                 || "trainNumber".equals(key) || "flightNumber".equals(key);
     }
 
+    private void showOverflow(@NonNull final View anchor, @NonNull final List<MaterialButton> extras) {
+        final android.widget.PopupMenu popup = new android.widget.PopupMenu(getContext(), anchor);
+        for (int i = 0; i < extras.size(); i++) {
+            final MaterialButton source = extras.get(i);
+            popup.getMenu().add(0, i, i, source.getText());
+        }
+        popup.setOnMenuItemClickListener(item -> {
+            final MaterialButton target = extras.get(item.getItemId());
+            return target.performClick();
+        });
+        popup.show();
+    }
     private LinearLayout vertical() {
         final LinearLayout layout = new LinearLayout(getContext());
         layout.setOrientation(LinearLayout.VERTICAL);
         return layout;
     }
 
-    private int dp(final int value) { return (int) (value * getResources().getDisplayMetrics().density); }
-    private int resolveSurfaceColor() {
-        return ColorContrastUtil.resolveThemeColor(getContext(),
-                com.google.android.material.R.attr.colorSurface, 0xfff6f3f8);
+    private int dp(final int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
     }
 
-    private int onSurfaceColor() {
-        return ColorContrastUtil.resolveThemeColor(getContext(),
-                com.google.android.material.R.attr.colorOnSurface, 0xff1b1b1f);
+    private int themeColor(final int attr, final int fallback) {
+        return ColorContrastUtil.resolveThemeColor(getContext(), attr, fallback);
     }
 
-    private int onSurfaceVariantColor() {
-        return ColorContrastUtil.resolveThemeColor(getContext(),
-                com.google.android.material.R.attr.colorOnSurfaceVariant, 0xff45464f);
+    /** {@code ?attr/selectableItemBackgroundBorderless} without a theme lookup crash. */
+    private static int borderlessSelectable(@NonNull final Context context) {
+        final TypedValue value = new TypedValue();
+        if (context.getTheme().resolveAttribute(
+                android.R.attr.selectableItemBackgroundBorderless, value, true)) {
+            return value.resourceId;
+        }
+        return ContextCompat.getColor(context, android.R.color.transparent);
     }
 }

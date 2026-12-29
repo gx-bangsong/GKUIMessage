@@ -22,7 +22,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.PackageManager.ApplicationInfoFlags;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.database.Cursor;
 import android.provider.Settings;
@@ -605,8 +604,8 @@ public class PhoneUtils {
         final String packageName = Telephony.Sms.getDefaultSmsPackage(mContext);
         final PackageManager pm = mContext.getPackageManager();
         try {
-            final ApplicationInfo appInfo = pm.getApplicationInfo(packageName,
-                    ApplicationInfoFlags.of(0));
+            // API 33 ApplicationInfoFlags.of() is missing on some vendor ROMs (NoSuchMethodError)
+            final ApplicationInfo appInfo = pm.getApplicationInfo(packageName, 0);
             return pm.getApplicationLabel(appInfo).toString();
         } catch (NameNotFoundException e) {
             // Fall through and return empty string

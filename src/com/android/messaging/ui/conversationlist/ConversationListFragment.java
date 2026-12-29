@@ -197,9 +197,9 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         mRecyclerView = rootView.findViewById(android.R.id.list);
         mEmptyListMessageView = rootView.findViewById(R.id.no_conversations_view);
         mCategoryStrip = rootView.findViewById(R.id.category_chip_strip);
-        mCategoryScrollView = rootView.findViewById(R.id.category_chip_scroll);
+        mCategoryScrollView = (HorizontalScrollView) mCategoryStrip;
         mCategoryChipContainer = rootView.findViewById(R.id.category_chip_container);
-        mEmptyListMessageView.setImageHint(R.drawable.ic_oobe_conv_list);
+        mEmptyListMessageView.setImageHint(R.drawable.ic_empty_conversations);
         // The default behavior for default layout param generation by LinearLayoutManager is to
         // provide width and height of WRAP_CONTENT, but this is not desirable for
         // ConversationListFragment; the view in each row should be a width of MATCH_PARENT so that
@@ -251,8 +251,7 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         mRecyclerView.addOnItemTouchListener(new ConversationListSwipeHelper(mRecyclerView));
 
         if (savedInstanceState != null) {
-            mListState = savedInstanceState.getParcelable(SAVED_INSTANCE_STATE_LIST_VIEW_STATE_KEY,
-                    Parcelable.class);
+            mListState = (Parcelable) savedInstanceState.getParcelable(SAVED_INSTANCE_STATE_LIST_VIEW_STATE_KEY);
         }
 
         mStartNewConversationButton = rootView.findViewById(R.id.start_new_conversation_button);
@@ -374,39 +373,38 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     }
 
     private Chip createCategoryChip(final SmsCategory category, final int unread) {
-        final Chip chip = new Chip(requireContext(), null,
-                com.google.android.material.R.attr.chipFilterStyle);
-        final int horizontalMargin = (int) (8 * getResources().getDisplayMetrics().density);
+        // Material 3 filter chip. Built against the M3 chip theme overlay so the Material chip
+        // style roles (shape, typography, ripple, checkmark, accent container) all apply, instead
+        // of the M2 chipStyle the app base theme would otherwise hand out.
+        final Context chipContext = new androidx.appcompat.view.ContextThemeWrapper(
+                requireContext(), R.style.ThemeOverlay_Gkui_ChartChip);
+        final Chip chip = new Chip(chipContext, null,
+                com.google.android.material.R.attr.chipStyle);
+        final float density = getResources().getDisplayMetrics().density;
         final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.setMargins(horizontalMargin, 0, 0, 0);
+        params.setMargins((int) (4 * density), 0, (int) (4 * density), 0);
         chip.setLayoutParams(params);
+
         chip.setCheckable(true);
+        chip.setEnsureMinTouchTargetSize(false);
+        chip.setCheckedIconVisible(true);
         chip.setChecked(category.id == mAdapter.getCategoryFilter());
+        // Material 3 filter chip: leading icon while unselected, checkmark replaces it when
+        // selected. ChipDrawable draws chipIcon and checkedIcon side by side, so the leading
+        // icon has to be hidden explicitly while selected or both glyphs overlap.
+        chip.setChipIconVisible(!chip.isChecked());
         chip.setChipIconResource(iconForCategory(category.icon));
-        chip.setChipIconVisible(true);
-        chip.setText(unread > 0 ? getString(R.string.category_chip_unread_count, category.name, unread)
+        chip.setChecked(category.id == mAdapter.getCategoryFilter());
+        chip.setText(unread > 0
+                ? getString(R.string.category_chip_unread_count, category.name, unread)
                 : category.name);
-        final int selectedColor = category.color;
-        final int onSelectedColor = ColorContrastUtil.readableContentColor(selectedColor);
-        final int onSurfaceColor = ColorContrastUtil.resolveThemeColor(requireContext(),
-                com.google.android.material.R.attr.colorOnSurface, Color.DKGRAY);
-        chip.setChipBackgroundColor(new ColorStateList(new int[][] {
-                new int[] {android.R.attr.state_checked}, new int[] {}},
-                new int[] {selectedColor, Color.TRANSPARENT}));
-        chip.setTextColor(new ColorStateList(new int[][] {
-                new int[] {android.R.attr.state_checked}, new int[] {}},
-                new int[] {onSelectedColor, onSurfaceColor}));
-        chip.setChipIconTint(new ColorStateList(new int[][] {
-                new int[] {android.R.attr.state_checked}, new int[] {}},
-                new int[] {onSelectedColor, onSurfaceColor}));
-        chip.setChipStrokeColor(ColorStateList.valueOf(selectedColor));
-        chip.setChipStrokeWidth(1f);
+
         chip.setOnClickListener(view -> {
             mAdapter.setCategoryFilter(category.id);
             buildCategoryChips();
             mCategoryScrollView.post(() -> mCategoryScrollView.smoothScrollTo(
-                    Math.max(0, chip.getLeft() - horizontalMargin), 0));
+                    Math.max(0, chip.getLeft() - (int) (8 * density)), 0));
         });
         return chip;
     }
@@ -416,11 +414,15 @@ public class ConversationListFragment extends Fragment implements ConversationLi
             case "person":
                 return R.drawable.ic_person_light;
             case "key":
+                return R.drawable.ic_category_key;
             case "account_balance":
+                return R.drawable.ic_category_bank;
             case "local_shipping":
+                return R.drawable.ic_category_truck;
             case "campaign":
+                return R.drawable.ic_category_campaign;
             case "notifications":
-                return R.drawable.ic_info_light;
+                return R.drawable.ic_category_bell;
             case "all":
             default:
                 return R.drawable.ic_message;
@@ -499,6 +501,10 @@ public class ConversationListFragment extends Fragment implements ConversationLi
 
     // Show and hide empty list UI as needed with appropriate text based on view specifics
     private void updateEmptyListUi(final boolean isEmpty) {
+        // The adapter can dispatch diff callbacks after the fragment view was unbound
+        // (e.g. when the card cache is cleared); reading binding data then throws
+        // IllegalStateException: not bound; wasBound = true.
+        if (!mListBinding.isBound()) return;
         if (isEmpty) {
             int emptyListText;
             if (!mListBinding.getData().getHasFirstSyncCompleted()) {

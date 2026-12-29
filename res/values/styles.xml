@@ -24,7 +24,8 @@
         <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
         <item name="android:windowLightNavigationBar">@bool/light_navigation_bar</item>
         <item name="android:elegantTextHeight">true</item>
-    </style>
+            <item name="android:colorControlNormal">@color/message_text</item>
+</style>
 
     <!-- Application theme. -->
     <style name="BugleTheme" parent="BugleBaseTheme">
@@ -39,6 +40,30 @@
         <item name="preferenceTheme">@style/AppPreferenceThemeOverlay</item>
     </style>
 
+    <!--
+        GKUI: the settings screens (ApplicationSettings, Verification codes,
+        SMS smart cards, Message categories and their rule editors) are the only
+        place in the app that uses Material 3 components. They were inheriting
+        Theme.MaterialComponents (M2), which left MaterialSwitch without its
+        styleable defaults: no visible thumb/track, and a SwitchCompat whose
+        on/off label had no text colour, so labels rendered black on the dark
+        window background. Basing the settings theme on Material3 gives those
+        widgets a real colorSurface/colorOnSurface pair to resolve against.
+        The rest of the app keeps the M2 theme untouched.
+    -->
+    <style name="BugleTheme.SettingsActivity.Base" parent="Theme.Material3.DayNight">
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
+        <item name="android:windowLightNavigationBar">@bool/light_navigation_bar</item>
+        <item name="android:elegantTextHeight">true</item>
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:dropDownListViewStyle">@style/DropDownListViewStyle</item>
+        <item name="colorPrimary">@color/lineage_accent</item>
+        <item name="colorAccent">@color/lineage_accent</item>
+        <item name="android:textColorHighlight">@color/text_highlight_color</item>
+        <item name="alertDialogTheme">@style/AlertDialogTheme</item>
+        <item name="preferenceTheme">@style/AppPreferenceThemeOverlay</item>
+    </style>
     <style name="LaunchTheme" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
          <item name="colorPrimary">@color/action_bar_background_color</item>
          <item name="colorPrimaryDark">@color/action_bar_background_color_dark</item>
@@ -74,7 +99,7 @@
         <item name="colorPrimaryDark">@color/archived_conversation_action_bar_background_color_dark</item>
     </style>
 
-    <style name="BugleTheme.SettingsActivity" parent="BugleTheme">
+    <style name="BugleTheme.SettingsActivity" parent="BugleTheme.SettingsActivity.Base">
         <item name="android:windowBackground">@color/window_background</item>
         <item name="android:textSize">@dimen/settings_list_text_size</item>
     </style>
@@ -600,4 +625,27 @@
         <item name="cornerSize">16dp</item>
     </style>
 
+    <!-- M3 chip theming: maps the Material 3 secondary container roles onto the app accent so the
+         selected category filter chip matches the rest of the UI instead of dynamic colour. -->
+    <style name="ThemeOverlay.Gkui.ChartChip" parent="Theme.Material3.DayNight">
+        <item name="colorSecondaryContainer">@color/chip_container_selected</item>
+        <item name="colorOnSecondaryContainer">@color/chip_on_container_selected</item>
+    </style>
+    <!-- MD3 category label used inside a conversation list row. Defined explicitly instead of
+         relying on ?attr/chipFilterStyle + ?attr/textAppearanceLabelSmall: the conversation list
+         still runs on BugleBaseTheme, which is not a Theme.MaterialComponents descendant, so those
+         theme attributes resolve to nothing and Chip inflation throws on API 35+. -->
+    <style name="ConversationCategoryChip" parent="Widget.Material3.Chip.Suggestion">
+        <item name="chipMinHeight">22dp</item>
+        <item name="chipStartPadding">6dp</item>
+        <item name="chipEndPadding">6dp</item>
+        <item name="chipIconVisible">false</item>
+        <item name="chipBackgroundColor">@color/category_chip_row_background</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="android:textAppearance">@style/ConversationCategoryChipText</item>
+    </style>
+
+    <style name="ConversationCategoryChipText" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textColor">@color/category_chip_row_text</item>
+    </style>
 </resources>

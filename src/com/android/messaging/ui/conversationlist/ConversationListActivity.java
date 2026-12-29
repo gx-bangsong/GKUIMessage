@@ -60,6 +60,7 @@ public class ConversationListActivity extends AbstractConversationListActivity {
     @Override
     public void onResume() {
         super.onResume();
+        com.android.messaging.otp.OtpAutoTrashManager.sweepAsync(this);
         // Invalidate the menu as items that are based on settings may have changed
         // while not in the app (e.g. Talkback enabled/disable affects new conversation
         // button)
@@ -95,6 +96,12 @@ public class ConversationListActivity extends AbstractConversationListActivity {
             return true;
         } else if (itemId == R.id.action_show_archived) {
             onActionBarArchived();
+            return true;
+        } else if (itemId == R.id.action_show_trash) {
+            startActivity(new android.content.Intent(this, TrashActivity.class));
+            return true;
+        } else if (itemId == R.id.action_show_company_rules) {
+            startActivity(new android.content.Intent(this, CompanyNameRulesActivity.class));
             return true;
         } else if (itemId == R.id.action_show_blocked_contacts) {
             onActionBarBlockedParticipants();

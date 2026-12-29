@@ -107,8 +107,8 @@ public class FixedViewPagerAdapter<T extends PagerViewHolder> extends PagerAdapt
             final Bundle restoredViewHolderState = (Bundle) state;
             ((Bundle) state).setClassLoader(Factory.get().getApplicationContext().getClassLoader());
             for (int i = 0; i < mViewHolders.length; i++) {
-                final Parcelable pageState = restoredViewHolderState
-                        .getParcelable(getInstanceStateKeyForPage(i), Parcelable.class);
+                final Parcelable pageState = (Parcelable) restoredViewHolderState
+                        .getParcelable(getInstanceStateKeyForPage(i));
                 getViewHolder(i).restoreState(pageState);
             }
         } else {

@@ -64,4 +64,5 @@
         android:iconTint="@android:color/white"
         app:iconTint="@android:color/white"
         appcompat:showAsAction="collapseActionView|always"/>
+    <item android:id="@+id/action_batch_select" android:title="@string/batch_select_menu" appcompat:showAsAction="never"/>
 </menu>

@@ -64,6 +64,7 @@ import com.android.messaging.datamodel.media.MediaResourceManager;
 import com.android.messaging.datamodel.media.MessagePartVideoThumbnailRequestDescriptor;
 import com.android.messaging.datamodel.media.UriImageRequestDescriptor;
 import com.android.messaging.otp.OtpAutoCopyManager;
+import com.android.messaging.receiver.ConversationActionReceiver;
 import com.android.messaging.receiver.OtpCopyReceiver;
 import com.android.messaging.sms.MmsSmsUtils;
 import com.android.messaging.sms.MmsUtils;
@@ -719,6 +720,7 @@ public class BugleNotifications {
         final WearableExtender wearableExtender = new WearableExtender();
         setWearableGroupOptions(notifBuilder, notificationState);
         addOtpCopyAction(notifBuilder, notificationState);
+        addConversationActions(notifBuilder, notificationState);
 
         if (notificationState instanceof MultiMessageNotificationState) {
             if (attachmentBitmap != null) {
@@ -772,6 +774,26 @@ public class BugleNotifications {
                 copyPendingIntent).build());
     }
 
+    /** Adds "mark read" and "delete" (move to trash) to a single-conversation notification. */
+    private static void addConversationActions(final NotificationCompat.Builder notifBuilder,
+            final NotificationState notificationState) {
+        if (notificationState.mConversationIds == null
+                || notificationState.mConversationIds.size() != 1) {
+            return;
+        }
+        final Context context = Factory.get().getApplicationContext();
+        final String conversationId = notificationState.mConversationIds.first();
+        notifBuilder.addAction(new NotificationCompat.Action.Builder(
+                android.R.drawable.checkbox_on_background,
+                context.getString(R.string.notification_action_mark_read),
+                ConversationActionReceiver.getPendingIntent(context, conversationId,
+                        ConversationActionReceiver.ACTION_MARK_READ)).build());
+        notifBuilder.addAction(new NotificationCompat.Action.Builder(
+                android.R.drawable.ic_menu_delete,
+                context.getString(R.string.notification_action_delete),
+                ConversationActionReceiver.getPendingIntent(context, conversationId,
+                        ConversationActionReceiver.ACTION_TRASH)).build());
+    }
     private static void setWearableGroupOptions(final NotificationCompat.Builder notifBuilder,
             final NotificationState notificationState) {
         final String groupKey = "groupkey";

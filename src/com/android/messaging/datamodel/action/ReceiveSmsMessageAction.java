@@ -61,8 +61,7 @@ public class ReceiveSmsMessageAction extends Action implements Parcelable {
     @Override
     protected Object executeAction() {
         final Context context = Factory.get().getApplicationContext();
-        final ContentValues messageValues = actionParameters.getParcelable(KEY_MESSAGE_VALUES,
-                ContentValues.class);
+        final ContentValues messageValues = (ContentValues) actionParameters.getParcelable(KEY_MESSAGE_VALUES);
         final DatabaseWrapper db = DataModel.get().getDatabase();
 
         // Get the SIM subscription ID
@@ -164,6 +163,13 @@ public class ReceiveSmsMessageAction extends Action implements Parcelable {
             LogUtil.i(TAG, "ReceiveSmsMessageAction: Received SMS message " + message.getMessageId()
                     + " in conversation " + message.getConversationId()
                     + ", uri = " + messageUri);
+
+            try {
+                com.android.messaging.companyname.CompanyGroupManager.updateForIncoming(
+                        context, db, conversationId, rawSender.getNormalizedDestination(), text);
+            } catch (final RuntimeException exception) {
+                LogUtil.w(TAG, "Unable to group service-number SMS", exception);
+            }
 
             // This Action already runs on Messaging's background worker. Classify the freshly
             // persisted incoming SMS only; historical conversations are handled separately after

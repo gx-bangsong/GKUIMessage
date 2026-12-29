@@ -37,10 +37,15 @@ import com.android.messaging.datamodel.data.MessageData;
 import com.android.messaging.datamodel.data.PendingAttachmentData;
 import com.android.messaging.ui.BaseBugleActivity;
 import com.android.messaging.ui.UIIntents;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.Assert;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.FileUtil;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.LogUtil;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.MediaMetadataRetrieverWrapper;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.UriUtil;
 
 import java.io.BufferedReader;
@@ -94,7 +99,7 @@ public class ShareIntentActivity extends BaseBugleActivity implements
         }
 
         if (Intent.ACTION_SEND.equals(action)) {
-            final Uri contentUri = intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class);
+            final Uri contentUri = BundleCompatUtil.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class);
             if (UriUtil.isFileUri(contentUri)) {
                 LogUtil.i(
                     LogUtil.BUGLE_TAG,
@@ -134,7 +139,7 @@ public class ShareIntentActivity extends BaseBugleActivity implements
         } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
             final String contentType = intent.getType();
             // Handle sharing multiple contents.
-            final ArrayList<Uri> uris = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM,
+            final ArrayList<Uri> uris = BundleCompatUtil.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM,
                     Uri.class);
             if (uris != null && !uris.isEmpty()) {
                 ArrayMap<Uri, String> uriMap = new ArrayMap<>();

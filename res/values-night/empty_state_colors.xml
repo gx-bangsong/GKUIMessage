@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GKUI empty-state palette (dark). -->
+<resources>
+    <color name="empty_state_plate">#33D0BCFF</color>
+</resources>

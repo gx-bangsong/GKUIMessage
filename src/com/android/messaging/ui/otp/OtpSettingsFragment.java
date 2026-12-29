@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -23,10 +24,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.android.messaging.R;
 import com.android.messaging.datamodel.action.UpdateMessageNotificationAction;
 import com.android.messaging.otp.OtpAutoCopyManager;
+import com.android.messaging.otp.OtpAutoTrashManager;
 import com.android.messaging.otp.OtpRule;
 import com.android.messaging.otp.OtpRuleRepository;
 import com.android.messaging.util.BuglePrefs;
 import com.android.messaging.util.ThreadUtil;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -80,6 +83,7 @@ public final class OtpSettingsFragment extends Fragment implements OtpRuleAdapte
             UpdateMessageNotificationAction.updateMessageNotification();
         });
 
+        bindAutoTrashRows(view);
         final RecyclerView rules = view.findViewById(R.id.otp_rules_list);
         rules.setLayoutManager(new LinearLayoutManager(requireContext()));
         mAdapter = new OtpRuleAdapter(this);
@@ -115,6 +119,65 @@ public final class OtpSettingsFragment extends Fragment implements OtpRuleAdapte
         mDatabaseExecutor.execute(() -> OtpRuleRepository.setEnabled(rule.id, enabled));
     }
 
+    private void bindAutoTrashRows(@NonNull final View view) {
+        final TextView delayRow = view.findViewById(R.id.otp_auto_trash_delay_row);
+        final TextView actionRow = view.findViewById(R.id.otp_auto_trash_action_row);
+        final int[] delayValues = getResources().getIntArray(R.array.otp_auto_trash_delay_values);
+        final String[] delayLabels = getResources().getStringArray(R.array.otp_auto_trash_delay_labels);
+        final String[] actionValues = getResources().getStringArray(R.array.otp_auto_trash_action_values);
+        final String[] actionLabels = getResources().getStringArray(R.array.otp_auto_trash_action_labels);
+        final Runnable refresh = () -> {
+            final int delayIndex = indexOfInt(delayValues,
+                    OtpAutoTrashManager.getDelayMinutes(requireContext()));
+            final int actionIndex = indexOfString(actionValues,
+                    OtpAutoTrashManager.getAction(requireContext()));
+            delayRow.setText(getString(R.string.otp_auto_trash_delay_title) + ": "
+                    + delayLabels[delayIndex]);
+            actionRow.setText(getString(R.string.otp_auto_trash_action_title) + ": "
+                    + actionLabels[actionIndex]);
+        };
+        refresh.run();
+        delayRow.setOnClickListener(clicked -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.otp_auto_trash_delay_title)
+                .setSingleChoiceItems(delayLabels, indexOfInt(delayValues,
+                        OtpAutoTrashManager.getDelayMinutes(requireContext())),
+                        (dialog, which) -> {
+                            OtpAutoTrashManager.setDelayMinutes(requireContext(), delayValues[which]);
+                            refresh.run();
+                            dialog.dismiss();
+                        })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show());
+        actionRow.setOnClickListener(clicked -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.otp_auto_trash_action_title)
+                .setSingleChoiceItems(actionLabels, indexOfString(actionValues,
+                        OtpAutoTrashManager.getAction(requireContext())),
+                        (dialog, which) -> {
+                            OtpAutoTrashManager.setAction(requireContext(), actionValues[which]);
+                            refresh.run();
+                            dialog.dismiss();
+                        })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show());
+    }
+
+    private static int indexOfInt(final int[] values, final int target) {
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] == target) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    private static int indexOfString(final String[] values, final String target) {
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equals(target)) {
+                return i;
+            }
+        }
+        return 0;
+    }
     private void loadRules() {
         if (mAdapter == null) {
             return;

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="otp_auto_trash_delay_title">Auto-handle verification codes after</string>
+    <string name="otp_auto_trash_action_title">Handling</string>
+    <integer-array name="otp_auto_trash_delay_values">
+        <item>0</item>
+        <item>5</item>
+        <item>60</item>
+        <item>1440</item>
+        <item>4320</item>
+    </integer-array>
+    <string-array name="otp_auto_trash_delay_labels">
+        <item>Off</item>
+        <item>5 minutes</item>
+        <item>1 hour</item>
+        <item>1 day</item>
+        <item>3 days</item>
+    </string-array>
+    <string-array name="otp_auto_trash_action_values">
+        <item>trash</item>
+        <item>delete</item>
+    </string-array>
+    <string-array name="otp_auto_trash_action_labels">
+        <item>Move to recycle bin (permanently deleted after 30 days)</item>
+        <item>Delete permanently</item>
+    </string-array>
+</resources>

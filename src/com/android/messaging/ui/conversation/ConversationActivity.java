@@ -40,8 +40,11 @@ import com.android.messaging.ui.contact.ContactPickerFragment.ContactPickerFragm
 import com.android.messaging.ui.conversation.ConversationActivityUiState.ConversationActivityUiStateHost;
 import com.android.messaging.ui.conversation.ConversationFragment.ConversationFragmentHost;
 import com.android.messaging.ui.conversationlist.ConversationListActivity;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.Assert;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.LogUtil;
+import com.android.messaging.util.BundleCompatUtil;
 import com.android.messaging.util.UiUtils;
 
 public class ConversationActivity extends BugleActionBarActivity
@@ -71,8 +74,7 @@ public class ConversationActivity extends BugleActionBarActivity
 
         // Do our best to restore UI state from saved instance state.
         if (savedInstanceState != null) {
-            mUiState = savedInstanceState.getParcelable(SAVED_INSTANCE_STATE_UI_STATE_KEY,
-                    ConversationActivityUiState.class);
+            mUiState = (ConversationActivityUiState) savedInstanceState.getParcelable(SAVED_INSTANCE_STATE_UI_STATE_KEY);
         } else {
             if (intent.
                     getBooleanExtra(UIIntents.UI_INTENT_EXTRA_GOTO_CONVERSATION_LIST, false)) {
@@ -313,7 +315,7 @@ public class ConversationActivity extends BugleActionBarActivity
                 fragmentTransaction.add(R.id.conversation_fragment_container,
                         conversationFragment, ConversationFragment.FRAGMENT_TAG);
             }
-            final MessageData draftData = intent.getParcelableExtra(
+            final MessageData draftData = BundleCompatUtil.getParcelableExtra(intent,
                     UIIntents.UI_INTENT_EXTRA_DRAFT_DATA, MessageData.class);
             if (!needContactPickerFragment) {
                 // Once the user has committed the audience,remove the draft data from the

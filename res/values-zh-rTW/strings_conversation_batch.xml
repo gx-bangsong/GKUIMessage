@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="batch_select_menu">多選</string>
+    <string name="batch_trash_menu">移入回收桶</string>
+    <string name="batch_selected_count">已選 %d 則</string>
+</resources>

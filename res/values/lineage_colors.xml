@@ -16,9 +16,9 @@
     limitations under the License.
 -->
 <resources>
-    <color name="lineage_accent">@android:color/system_accent1_600</color>
+    <color name="lineage_accent">#6750A4</color>
 
-    <color name="window_background">@android:color/system_neutral1_50</color>
+    <color name="window_background">#F4EFF4</color>
 
     <color name="navigation_bar_bg">@color/window_background</color>
 
@@ -26,5 +26,5 @@
 
     <color name="fab_fg_color">@android:color/white</color>
 
-    <color name="attachment_bg_color">@android:color/system_neutral1_0</color>
+    <color name="attachment_bg_color">#FFFFFF</color>
 </resources>

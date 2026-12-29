@@ -30,6 +30,13 @@ public final class ServiceSmsParser {
             final String sender) {
         if (rule == null || body == null) return false;
         final String lower = body.toLowerCase(Locale.ROOT);
+        // A veto word wins over any keyword match. Overlapping rule sets (bank vs recharge,
+        // both watching 余额) would otherwise emit two cards for a single SMS.
+        for (final String veto : rule.excludes) {
+            if (veto != null && !veto.isEmpty() && lower.contains(veto.toLowerCase(Locale.ROOT))) {
+                return false;
+            }
+        }
         for (final String keyword : rule.keywords) {
             if (keyword != null && lower.contains(keyword.toLowerCase(Locale.ROOT))) return true;
         }
@@ -45,7 +52,8 @@ public final class ServiceSmsParser {
         float requiredWeight = 0f;
         for (final ServiceCardField field : rule.fields) {
             if (field.required) requiredWeight += field.weight;
-            final String value = findFirst(field.patterns, body);
+            String value = findFirst(field.patterns, body);
+            if (value != null) value = polish(field.name, value);
             if (value != null) {
                 fields.put(field.name, value);
                 matchedWeight += field.weight;
@@ -56,15 +64,45 @@ public final class ServiceSmsParser {
                 Math.min(1f, Math.max(0f, matchedWeight / requiredWeight)));
     }
 
+    /**
+     * Trims residue that survives the capture group: filler following a keyword
+     * ("预约成功提醒您" -> 成功提醒您) or a unit already implied by the field
+     * ("120.00元" in a balance field).
+     */
+    private static final String[] SUBJECT_FILLERS = {
+            "成功提醒您", "已成功提醒您", "成功", "提醒您", "已提醒您"
+    };
+
+    private static String polish(final String fieldName, final String value) {
+        String v = value.trim();
+        if ("subject".equals(fieldName)) {
+            for (final String filler : SUBJECT_FILLERS) {
+                if (v.startsWith(filler)) {
+                    v = v.substring(filler.length()).trim();
+                    break;
+                }
+            }
+        }
+        if ("balance".equals(fieldName) && v.endsWith("元")) {
+            v = v.substring(0, v.length() - 1).trim();
+        }
+        return v;
+    }
+
     private static String findFirst(final List<String> patterns, final String body) {
         for (final String expression : patterns) {
             try {
                 final Matcher matcher = Pattern.compile(expression,
                         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(body);
                 if (!matcher.find()) continue;
+                final StringBuilder joined = new StringBuilder();
                 for (int group = 1; group <= matcher.groupCount(); group++) {
-                    if (matcher.group(group) != null) return matcher.group(group).trim();
+                    final String part = matcher.group(group);
+                    if (part == null || part.trim().isEmpty()) continue;
+                    if (joined.length() > 0) joined.append(" - ");
+                    joined.append(part.trim());
                 }
+                if (joined.length() > 0) return joined.toString();
                 return matcher.group().trim();
             } catch (final PatternSyntaxException ignored) {
                 // Imported malformed expressions are ignored instead of stopping the parser.

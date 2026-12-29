@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trash_menu_title">回收站</string>
+    <string name="trash_activity_title">回收站</string>
+    <string name="trash_empty">回收站是空的</string>
+    <string name="trash_days_left">剩余 %d 天</string>
+    <string name="trash_item_conversation">会话</string>
+    <string name="trash_unnamed">（无名称）</string>
+    <string name="trash_restore">恢复</string>
+    <string name="trash_delete_forever">永久删除</string>
+    <string name="trash_delete_forever_confirm">将永久删除此项，无法恢复。</string>
+    <string name="trash_empty_all">清空回收站</string>
+    <string name="trash_empty_all_confirm">永久删除回收站中的全部内容？无法恢复。</string>
+    <string name="trash_restored_toast">已恢复</string>
+    <string name="notification_action_mark_read">已读</string>
+    <string name="notification_action_delete">删除</string>
+</resources>

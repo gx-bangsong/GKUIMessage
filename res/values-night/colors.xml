@@ -1,4 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Dark palette for Messaging.
+
+    values/colors.xml declares 103 colours, nearly all of them literal light values
+    (#000000 message text, #ffffff bubbles, #DE000000 conversation names ...), and
+    values-night/ used to override exactly ONE of them. Every surface and text colour
+    that was still hard-coded light is covered here instead.
+
+    Brand accents that come from lineage_colors.xml (lineage_accent #EADDFF in night,
+    window_background #1C1B1F) are intentionally left alone - those files already have
+    correct night variants.
+-->
 <resources>
-    <color name="chips_dropdown_background_pressed">@android:color/system_neutral1_800</color>
+
+    <!-- conversation list -->
+    <color name="conversation_list_item_read">#A8A2AD</color>
+    <color name="conversation_list_item_unread">#E6E1E5</color>
+    <color name="conversation_list_name">#DEE6E1E5</color>
+    <color name="conversation_list_details">#8AA8A2AD</color>
+    <color name="conversation_edge_effect">#4D4D4D</color>
+    <color name="list_empty_text">#A8A2AD</color>
+    <color name="fastscroll_track_color">#1EFFFFFF</color>
+    <color name="fastscroll_thumb_color">#42FFFFFF</color>
+    <color name="fastscroll_preview_text_color">#1C1B1F</color>
+
+    <!-- message bubbles / conversation -->
+    <color name="message_text">#E6E1E5</color>
+    <color name="message_text_color_outgoing">#E6E1E5</color>
+    <color name="message_text_color_incoming">#E6E1E5</color>
+    <color name="message_text_color_incoming_download_failed">#A8A2AD</color>
+    <color name="message_bubble_color_outgoing">#313033</color>
+    <color name="message_error_bubble_color_incoming">#4A2532</color>
+    <color name="message_audio_button_color_incoming">#E6E1E5</color>
+    <color name="message_title_text">#E6E1E5</color>
+    <color name="message_info_text">#B3A8A2AD</color>
+    <color name="message_info_text_incoming_download_failed">#A8A2AD</color>
+    <color name="message_action_status_text">#E6E1E5</color>
+    <color name="message_action_info_text">#B3A8A2AD</color>
+    <color name="message_action_timestamp_text">#B3A8A2AD</color>
+    <color name="message_download_failed_status_text">#E6E1E5</color>
+    <color name="message_image_selected_tint">#7F000000</color>
+
+    <!-- timestamps -->
+    <color name="timestamp_text_outgoing">#99E6E1E5</color>
+    <color name="timestamp_text_incoming">#99E6E1E5</color>
+    <color name="message_failed_timestamp_text">#99FF6B6B</color>
+    <color name="timestamp_text_failed">#99FF6B6B</color>
+
+    <!-- compose bar -->
+    <color name="compose_send_text_color">#E6E1E5</color>
+    <color name="compose_contact_text">#E6E1E5</color>
+    <color name="compose_contact_faint_text">#A0A8A2AD</color>
+    <color name="compose_contact_divider">#44FFFFFF</color>
+    <color name="conversation_compose_divider_start">#44FFFFFF</color>
+    <color name="compose_message_send_color_pressed">#666666</color>
+    <color name="background_item_pressed">#6733B5E5</color>
+
+    <!-- contact picker -->
+    <color name="contact_picker_background">#1C1B1F</color>
+    <color name="contact_picker_tab_pressed">#DDE6E1E5</color>
+    <color name="contact_picker_hint_text_color">#40E6E1E5</color>
+    <color name="contact_list_text_primary">#E6E1E5</color>
+    <color name="contact_list_text_secondary">#A8A2AD</color>
+    <color name="contact_picker_button_text_color">#C9A7FF</color>
+
+    <!-- chips (recipient input) -->
+    <color name="chips_background_color">#33FFFFFF</color>
+    <color name="chips_text_color">#E6E1E5</color>
+    <color name="chips_dropdown_background_activated">#6750A4</color>
+    <color name="chips_dropdown_background_pressed">#2E2E2E</color>
+
+    <!-- people & options, settings -->
+    <color name="people_and_options_header_text">#A8A2AD</color>
+    <color name="people_and_options_list_divider">#333333</color>
+    <color name="participant_list_text_primary">#E6E1E5</color>
+    <color name="settings_list_text_primary">#E6E1E5</color>
+    <color name="settings_list_text_secondary">#A8A2AD</color>
+    <color name="group_mms_setting_text_color">#E6E1E5</color>
+    <color name="sim_selector_text_primary">#E6E1E5</color>
+    <color name="sim_selector_text_secondary">#A8A2AD</color>
+    <color name="sim_selector_background_start">#222222</color>
+    <color name="sim_selector_background_end">#1C1B1F</color>
+    <color name="message_body_size_text_color">#A8A2AD</color>
+    <color name="unblock_item_text_color">#C9A7FF</color>
+    <color name="mms_indicator_color">#B58392</color>
+
+    <!-- audio capture -->
+    <color name="audio_picker_level_primary_color">#29FFFFFF</color>
+    <color name="audio_record_control_button_stroke">#30FFFFFF</color>
+    <color name="audio_picker_hint_text_color">#40E6E1E5</color>
+    <color name="audio_picker_timer_text_color">#E6E1E5</color>
+    <color name="audio_attachment_timer_text_color">#E6E1E5</color>
+
+    <!-- misc surfaces -->
+    <color name="attachment_preview_more_items_text_background">#44000000</color>
+    <color name="letter_tile_font_color">#E6E1E5</color>
+    <color name="contact_avatar_pressed_color">#40FFFFFF</color>
+    <color name="translucent_white">#80FFFFFF</color>
+    <color name="search_view_text_cursor">#B0E6E1E5</color>
+    <color name="open_conversation_animation_background_shadow">#40000000</color>
+
+    <!-- app widget -->
+    <color name="widget_background_color">#1C1B1F</color>
+    <color name="widget_text_color">#E6E1E5</color>
+    <color name="widget_incoming_text_color">#E6E1E5</color>
+    <color name="widget_outgoing_text_color">#E6E1E5</color>
+    <color name="widget_conversation_title_color">#E6E1E5</color>
+
+    <!-- notifications keep a light background on the shade -->
+    <color name="notification_sender_text">#DE000000</color>
+    <color name="notification_secondary_text">#8A000000</color>
+    <color name="notification_tertiary_text">#8A000000</color>
+    <color name="notification_subject_color">#DE000000</color>
+
+    <!-- Material 3 chip container roles, dark. -->
+    <color name="chip_container_selected">#4A4458</color>
+    <color name="chip_on_container_selected">#E8DEF8</color>
+    <color name="category_chip_row_background">#4A4458</color>
+    <color name="category_chip_row_text">#E8DEF8</color>
 </resources>

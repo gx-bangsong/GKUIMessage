@@ -25,6 +25,7 @@ import com.android.messaging.datamodel.data.MessageData;
 import com.android.messaging.ui.BaseBugleActivity;
 import com.android.messaging.ui.UIIntents;
 import com.android.messaging.ui.conversationlist.ConversationListFragment.ConversationListFragmentHost;
+import com.android.messaging.util.BundleCompatUtil;
 
 /**
  * An activity that lets the user forward a SMS/MMS message by picking from a conversation in the
@@ -40,8 +41,8 @@ public class ForwardMessageActivity extends BaseBugleActivity
         final ConversationListFragment fragment =
                 ConversationListFragment.createForwardMessageConversationListFragment();
         getSupportFragmentManager().beginTransaction().add(android.R.id.content, fragment).commit();
-        mDraftMessage = getIntent().getParcelableExtra(UIIntents.UI_INTENT_EXTRA_DRAFT_DATA,
-                MessageData.class);
+        mDraftMessage = BundleCompatUtil.getParcelableExtra(getIntent(),
+                UIIntents.UI_INTENT_EXTRA_DRAFT_DATA, MessageData.class);
     }
 
     @Override

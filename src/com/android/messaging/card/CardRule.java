@@ -11,13 +11,17 @@ final class CardRule {
     @NonNull final List<String> keywords;
     @NonNull final List<String> senderPrefixes;
     @NonNull final List<Field> fields;
+    /** Trigger words that veto this rule even when a keyword matched. */
+    @NonNull final List<String> excludes;
 
     CardRule(final CardType type, @NonNull final List<String> keywords,
-            @NonNull final List<String> senderPrefixes, @NonNull final List<Field> fields) {
+            @NonNull final List<String> senderPrefixes, @NonNull final List<Field> fields,
+            @NonNull final List<String> excludes) {
         this.type = type;
         this.keywords = keywords;
         this.senderPrefixes = senderPrefixes;
         this.fields = fields;
+        this.excludes = excludes;
     }
 
     static final class Field {

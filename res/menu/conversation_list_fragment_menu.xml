@@ -31,6 +31,8 @@
         android:title="@string/action_menu_show_archived"
         android:showAsAction="never"/>
 
+    <item android:id="@+id/action_show_trash" android:orderInCategory="250" android:title="@string/trash_menu_title" android:showAsAction="never"/>
+    <item android:id="@+id/action_show_company_rules" android:orderInCategory="260" android:title="@string/company_name_rules_menu" android:showAsAction="never"/>
     <item
         android:id="@+id/action_show_blocked_contacts"
         android:orderInCategory="300"
