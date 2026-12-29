@@ -20,6 +20,8 @@ package com.android.messaging;
 import android.app.Application;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+
+import com.android.messaging.category.PromotionAutoTrash;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.res.Configuration;
@@ -91,6 +93,7 @@ public class BugleApplication extends Application implements UncaughtExceptionHa
         initMmsLib(context, carrierConfigValuesLoader);
         // Fixup messages in flight if we crashed and send any pending
         dataModel.onApplicationCreated();
+        PromotionAutoTrash.runAsync();
         // Register carrier config change receiver
         registerCarrierConfigChangeReceiver(context);
 
