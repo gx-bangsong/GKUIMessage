@@ -59,6 +59,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="16dp"
+            style="@style/Widget.Material3.ExtendedFloatingActionButton.Primary"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
             android:forceDarkAllowed="false"
             android:text="@string/start_chat"
             android:textColor="@color/fab_fg_color"
