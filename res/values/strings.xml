@@ -902,7 +902,7 @@
     <string name="sms_card_title_transaction">交易</string>
     <string name="sms_card_otp_source_default">服务验证码</string>
     <string name="sms_card_history_empty">还没有解析出卡片</string>
-    <string name="sms_card_title_notice">{0}通知</string>
+    <string name="sms_card_title_notice">%1$s通知</string>
     <string name="sms_card_title_recharge">缴费通知</string>
     <string name="sms_card_title_appointment">预约提醒</string>
     <string name="sms_card_title_train">出行提醒</string>

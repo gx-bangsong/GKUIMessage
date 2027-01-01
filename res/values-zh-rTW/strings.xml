@@ -484,7 +484,7 @@
     <string name="sms_card_history_empty">還沒有解析出卡片</string>
     <string name="sms_card_more">更多</string>
     <string name="sms_card_history_subtitle">信賴度 %1$d%% · %2$s</string>
-    <string name="sms_card_title_notice">{0}通知</string>
+    <string name="sms_card_title_notice">%1$s通知</string>
     <string name="sms_card_title_train">出行提醒</string>
     <string name="sms_card_title_flight">航班提醒</string>
     <string name="sms_card_title_appointment">預約提醒</string>
