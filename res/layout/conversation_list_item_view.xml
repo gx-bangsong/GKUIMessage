@@ -166,6 +166,7 @@
                     <TextView
                         android:id="@+id/conversation_timestamp"
                         style="@style/ConversationListItemViewTextStyle"
+                        android:textSize="12sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1" />
