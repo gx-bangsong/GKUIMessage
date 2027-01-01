@@ -1562,9 +1562,11 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
     }
 
     private void updateActionAndStatusBarColor(final ActionBar actionBar) {
-        final int themeColor = ConversationDrawables.get().getConversationThemeColor();
-        actionBar.setBackgroundDrawable(new ColorDrawable(themeColor));
-        UiUtils.setStatusBarColor(getActivity(), themeColor);
+        // GKUI MD3: the conversation toolbar uses the window surface, like the list.
+        final int surfaceColor = getResources().getColor(R.color.window_background, getActivity().getTheme());
+        actionBar.setBackgroundDrawable(new ColorDrawable(surfaceColor));
+        actionBar.setElevation(0f);
+        UiUtils.setStatusBarColor(getActivity(), surfaceColor);
     }
 
     public void updateActionBar(final ActionBar actionBar) {
