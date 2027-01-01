@@ -170,8 +170,8 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
 
         final Resources resources = getContext().getResources();
         final Resources.Theme theme = getContext().getTheme();
-        mListItemReadColor = resources.getColor(R.color.conversation_list_item_read, theme);
-        mListItemUnreadColor = resources.getColor(R.color.conversation_list_item_unread, theme);
+        mListItemReadColor = com.google.android.material.color.MaterialColors.getColor(getContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, resources.getColor(R.color.conversation_list_item_read, theme));
+        mListItemUnreadColor = com.google.android.material.color.MaterialColors.getColor(getContext(), com.google.android.material.R.attr.colorOnSurface, resources.getColor(R.color.conversation_list_item_unread, theme));
 
         mListItemReadTypeface = Typefaces.getRobotoNormal();
         mListItemUnreadTypeface = Typefaces.getRobotoBold();
