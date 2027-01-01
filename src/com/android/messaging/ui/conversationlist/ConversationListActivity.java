@@ -36,11 +36,18 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         Trace.beginSection("ConversationListActivity.onCreate");
         setTheme(R.style.BugleTheme_ConversationListActivity);
         super.onCreate(savedInstanceState);
-        mConversationListFragment = ConversationListFragment.createConversationListFragment(null);
-        getSupportFragmentManager()
-                .beginTransaction()
-                .add(android.R.id.content, mConversationListFragment)
-                .commit();
+        // Only add the list once. On recreation (rotation, etc.) the FragmentManager restores the
+        // existing fragment; adding a new one stacks a second list and chip strip on top of the first.
+        if (savedInstanceState == null) {
+            mConversationListFragment = ConversationListFragment.createConversationListFragment(null);
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .add(android.R.id.content, mConversationListFragment)
+                    .commit();
+        } else {
+            mConversationListFragment = (ConversationListFragment) getSupportFragmentManager()
+                    .findFragmentById(android.R.id.content);
+        }
         Trace.endSection();
         invalidateActionBar();
     }
