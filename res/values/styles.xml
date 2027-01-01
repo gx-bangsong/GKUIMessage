@@ -91,6 +91,10 @@
     </style>
 
     <style name="BugleTheme.ConversationListActivity" parent="BugleTheme">
+        <item name="colorPrimary">@color/window_background</item>
+        <item name="actionBarStyle">@style/BugleActionBar.ConversationList</item>
+        <item name="android:statusBarColor">@color/window_background</item>
+        <item name="colorPrimaryDark">@color/window_background</item>
         <item name="android:windowBackground">@color/window_background</item>
     </style>
 
@@ -118,6 +122,20 @@
         <item name="displayOptions">showTitle</item>
         <item name="titleTextStyle">@style/BugleActionBarTitleTextStyle</item>
     </style>
+
+    <!-- GKUI MD3: conversation list toolbar uses the window surface so it blends with the list. -->
+    <style name="BugleActionBar.ConversationList" parent="BugleActionBar">
+        <item name="background">@color/window_background</item>
+        <item name="backgroundStacked">@color/window_background</item>
+        <item name="backgroundSplit">@color/window_background</item>
+        <item name="elevation">0dp</item>
+        <item name="titleTextStyle">@style/BugleActionBarTitleTextStyle.ConversationList</item>
+    </style>
+
+    <style name="BugleActionBarTitleTextStyle.ConversationList" parent="BugleActionBarTitleTextStyle">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
 
     <style name="BugleActionBarTitleTextStyle" parent="@style/TextAppearance.AppCompat.Widget.ActionBar.Title">
       <item name="android:textColor">@color/action_bar_title_text_color</item>
